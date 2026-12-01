@@ -254,11 +254,11 @@ void PoQ() {
 
     // Input files to merge 
     const std::vector<TString> inputFiles = {
-        "./10C_no_opt_mdf.root",
-        "./11C_no_opt_mdf.root",
-        "./12C_no_opt_mdf.root",
-        "./13C_no_opt_mdf.root",
-        "./14C_no_opt_mdf.root"
+        "./10C_minima_new_mdf.root",
+        "./11C_minima_new_mdf.root",
+        "./12C_minima_new_mdf.root",
+        "./13C_minima_new_mdf.root",
+        "./14C_minima_new_mdf.root"
     };
 
     const Int_t targetNBins = 1000;
@@ -277,7 +277,9 @@ void PoQ() {
         2.0898377,
         2.2711608
     };
-    
+
+    // const std::vector<Double_t> poqExperimentalValues = {1.527872, 1.7092484, 1.9902324, 2.0717421, 2.2532898};
+
     MergeHistogramFromFiles(
         inputFiles,
         "PoQ from MDF",

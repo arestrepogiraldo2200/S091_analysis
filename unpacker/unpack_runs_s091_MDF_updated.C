@@ -1,3 +1,4 @@
+
 /*
  *  Macro to run the online for all the detectors simultaneously
  *
@@ -36,7 +37,7 @@ typedef struct EXT_STR_h101_t {
   EXT_STR_h101_WRCALIFA_t wrcalifa;
 } EXT_STR_h101;
 
-void unpack_runs_s091_MDF_updated(const TString fRun = "12C_2", const Int_t fRunId = 999, const Int_t runnum = 274 ,const Int_t nev = -1, Int_t nb = 1) {
+void unpack_runs_s091_MDF_updated(const TString fRun = "12C_2", const Int_t fRunId = 999, const Int_t runnum = 280 ,const Int_t nev = -1, Int_t nb = 1) {
   TStopwatch timer;
   timer.Start();
 
@@ -129,24 +130,28 @@ void unpack_runs_s091_MDF_updated(const TString fRun = "12C_2", const Int_t fRun
   //filename = "/lustre/land/mwhiteh/s118_files/main0126_stitched.lmd";
   //outputFilename = "/lustre/land/mwhiteh/s118_files/main0126_out.root";
 
-
+    // 12C as primary runs 197-223
     if (fRun == "10C_1"){
 	    cout << "************ 10C(1) Runs Selected *************" << endl;
 	    calibparfile = "parameters/CalibPar_10C1.par";
 	    GLAD_CURRENT = 1150.0;
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
 //  	    outputFilename = TString::Format("/lustre/land/mwhiteh/unpacked_files/10C/main%04d_%04d_unpacked_tpats.root",runnum,nb);
     }
+    // 18O as primary
     if (fRun == "10C_2"){
 	    cout << "************ 10C(2) Runs Selected *************" << endl;
 	    calibparfile = "parameters/CalibPar_10C2.par";
 	    GLAD_CURRENT = 1320.0;
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
 //  	    outputFilename = TString::Format("/lustre/land/mwhiteh/unpacked_files/10C/main%04d_%04d_unpacked_tpats.root",runnum,nb);
     }
     if (fRun == "12C_1"){
 	    cout << "************ 12C Runs Selected *************" << endl;
 	    calibparfile = "parameters/CalibPar_12C1.par";
 	    GLAD_CURRENT = 1456.0;
-  	    outputFilename = TString::Format("/u/land/gmw537/main%04d_%04d_unpacked_los.root",runnum,nb);
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
+//  	    outputFilename = TString::Format("/u/land/gmw537/main%04d_%04d_unpacked_los.root",runnum,nb);
     }
     if (fRun == "12C_2"){
 	    cout << "************ 12C Runs Selected *************" << endl;
@@ -159,22 +164,25 @@ void unpack_runs_s091_MDF_updated(const TString fRun = "12C_2", const Int_t fRun
 	    cout << "************ 14C Runs Selected *************" << endl;
 	    calibparfile = "parameters/CalibPar_14C.par";
 	    GLAD_CURRENT = 1680.0;
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
 //  	    outputFilename = TString::Format("/lustre/land/mwhiteh/unpacked_files/14C/main%04d_%04d_unpacked_tpats.root",runnum,nb);
     }
     if (fRun == "16C"){
 	    cout << "************ 16C Runs Selected *************" << endl;
 	    calibparfile = "parameters/CalibPar_16C.par";
 	    GLAD_CURRENT = 1960.0;
-            outputFilename = TString::Format("/u/land/gmw537/main%04d_%04d_unpacked_califa_ToFD_LOS_NEULAND.root",runnum,nb);
+//            outputFilename = TString::Format("/u/land/gmw537/main%04d_%04d_unpacked_califa_ToFD_LOS_NEULAND.root",runnum,nb);
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
 //  	    outputFilename = TString::Format("/lustre/land/mwhiteh/unpacked_files/16C/main%04d_%04d_unpacked_tpats.root",runnum,nb);
     }
     if (fRun == "s118"){
 	    cout << "************ s118 Runs Selected *************" << endl;
 	    calibparfile = "parameters/CalibPar_s118.par";
 //  	    outputFilename = TString::Format("/lustre/land/mwhiteh/unpacked_files/s118/main%04d_%04d_unpacked_03.root",runnum,nb);
-            outputFilename = TString::Format("/u/land/gmw537/main%04d_%04d_unpacked_MDF.root",runnum,nb);
+//            outputFilename = TString::Format("/u/land/gmw537/main%04d_%04d_unpacked_MDF.root",runnum,nb);
 	    // GLAD_CURRENT = 980.0;
-            GLAD_CURRENT = 2193.0; // Current in the elog
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked.root",runnum,nb);
+            GLAD_CURRENT = 1490.0; // Current in the elog
     }
     cout << "GLAD CURRENT: " << GLAD_CURRENT << endl;
 
@@ -450,7 +458,7 @@ EXT_STR_h101 ucesb_struct;
     upexps_dir = ucesb_dir;
     ucesb_path = upexps_dir + "/202402_s091_s118 --allow-errors --input-buffer=600Mi";
     ucesb_path.ReplaceAll("//", "/");
-    pardir =  "./R3BParams_s091_s118/";
+    pardir =  "./R3BParams_s091_s118_Desa/";
     //mydir = "/u/mwhiteh/s091/R3BParams_s091_s118/";
     //mydir = "/lustre/land/mwhiteh/s091/R3BParams_s091_s118/";
     mydir = "./R3BParams_s091_s118_Desa/";
@@ -528,8 +536,8 @@ EXT_STR_h101 ucesb_struct;
   califamapfilename.ReplaceAll("//", "/");
   
   //TString califacalfilename = pardir + "califa/califacalpar_v3.par";
-  TString califacalfilename = "./R3BParams_s091_s118/califa/califacalpar_v3.par";
-  std::cout<<"./R3BParams_s091_s118/califa/califacalpar_v3.par"<<std::endl;
+  TString califacalfilename = "./R3BParams_s091_s118_Desa/califa/califacalpar_v3.par";
+  std::cout<<"./R3BParams_s091_s118_Desa/califa/califacalpar_v3.par"<<std::endl;
   if(!califacalfilename){std::cout<<"AIDSAIDAIDIADISisda"<<std::endl;}
   califacalfilename.ReplaceAll("//", "/");
 
@@ -719,7 +727,9 @@ EXT_STR_h101 ucesb_struct;
 //    parList1->Add(new TObjString(pardir + "rolu/rolucalpar_v1.root"));
   if (fTofd) {
     //parList1->Add(new TObjString(pardir + "tofd/tofdcalpar_v1.root"));
+    //parList1->Add(new TObjString(mydir + "tofd/tofdhitpar_v5.root"));
     parList1->Add(new TObjString(mydir + "tofd/tofdhitpar_v5.root"));
+    //parList1->Add(new TObjString(mydir + "tofd/tofd_HitPar_s118_202402_3_new.root"));
   }
   if (fNeuland){
     parList1->Add(new TObjString("./params/neuland_mapping.root"));
@@ -741,13 +751,13 @@ EXT_STR_h101 ucesb_struct;
   // Ascii file
   auto parIo2 = new FairParAsciiFileIo();
   TList *parList2 = new TList();
-//  parList2->Add(new TObjString(califacalfilename));
+  parList2->Add(new TObjString(califacalfilename));
   parList2->Add(new TObjString(calfilename));
 //  parList2->Add(new TObjString(footparfilename));
   //parList2->Add(new TObjString(footcalfilename));
 //  parList2->Add(new TObjString(pardir + "alpide/alpide_mapping_v1.par"));
   parList2->Add(new TObjString(mydir + "tofd/tofd_mapping_v1.par"));
-  parList2->Add(new TObjString("/lustre/land/mwhiteh/s091/R3BParams_s091_s118/califa/califacalpar_vNew.par"));
+  //parList2->Add(new TObjString("/lustre/land/mwhiteh/s091/R3BParams_s091_s118/califa/califacalpar_vNew2.par"));
 
 //  parList2->Add(new TObjString(mydir + "fibers/fibermappingpar_v1.par"));
   parList2->Add(new TObjString(mydir + "/tttx/tttxCalibParams_V2.par"));
@@ -762,7 +772,7 @@ EXT_STR_h101 ucesb_struct;
 
   rtdb->print();
   rtdb->addRun(fRunId);
-  
+
 
   if (fFrsSci) {
     rtdb->getContainer("Sci2TCalPar");
@@ -1111,7 +1121,7 @@ EXT_STR_h101 ucesb_struct;
 	tofdCal2Hit->SetTrigger(-1);
 	tofdCal2Hit->SetTpat(-1, -1); // Tpat -1, Tpat 1 = mult2, Tpat 2 = or12
 	//tofdCal2Hit->SetTofdHisto(false); // create control histograms
-	tofdCal2Hit->SetTofdTotPos(false); // use y-position from ToT instead of Tdiff
+	tofdCal2Hit->SetTofdTotPos(true); // use y-position from ToT instead of Tdiff
 	run->AddTask(tofdCal2Hit);
 
 

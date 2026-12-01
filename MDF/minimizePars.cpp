@@ -18,9 +18,19 @@ void minimizePars() {
     const double target_delta = 0.001;
 
     // Limits for the parameters       MWPC                 FIB32                         FIB33                       FIB31
-    double par_min[num_pars]   = {  -5,   -5,      -10,    -10,  -0.2,  -0.2,       -10,    -10,  -0.2,  -0.2,     -10,  -10,  -0.2,   -0.2};
-    double par_max[num_pars]   = {   5,    5,       10,     10,   0.2,   0.2,        10,     10,   0.2,   0.2,      10,   10,   0.2,    0.2};    
-    double step_size[num_pars] = {0.05, 0.05,    0.05,  0.05,  0.01,  0.01,     0.05,  0.05,  0.01,  0.01,    0.05,  0.05,  0.01,   0.01};
+    double par_min[num_pars]   = {  -20,   -20,      -20,    -20,  -0.5,  -0.0,       -20,    -20,  -0.5,  -0.0,     -20,  -20,  -0.5,   -0.0};
+    double par_max[num_pars]   = {   20,    20,       20,     20,   0.5,   0.0,        20,     20,   0.5,   0.0,      20,   20,   0.5,    0.0};    
+    double step_size[num_pars] = {0.05, 0.05,    0.05,  0.05,  0.01,  0.00,     0.05,  0.05,  0.01,  0.00,    0.05,  0.05,  0.01,   0.00};
+   
+    double initial_guess[14] = {0.62705,  4.91053,  -4.73033,  2.14528, -0.144427,  -0.10782,  -4.93043, -1.1072,   0.195477,  -0.193539, -4.99979, -1.43749, -0.0373261, -0.0264633};
+
+
+    // double par_min[num_pars]   = {  -10,   -10,      -20,    -20,  -0,  -0,       -20,    -20,  -0,  -0,     -20,  -20,  -0,   -0};
+    // double par_max[num_pars]   = {   10,    10,       20,     20,   0,   0,        20,     20,   0,   0,      20,   20,   0,    0};    
+    // double step_size[num_pars] = {0.05, 0.05,    0.05,  0.05,  0.0,  0.0,     0.05,  0.05,  0.0,  0.0,    0.05,  0.05,  0.0,   0.0};
+
+    // double initial_guess[14] = {0.62705,  4.91053,  -4.73033,  2.14528, -0.0,  -0.0,  -4.93043, -1.1072,   0.0,  -0.0, -4.99979, -1.43749, -0.0, -0.0};
+
 
     // Histogram of parameters is created
     for(int i = 0; i < num_pars; i++){
@@ -29,6 +39,7 @@ void minimizePars() {
     }
 
     int num = 0;
+    
     while(num<100){
 
         // Initializes randomness
@@ -63,7 +74,7 @@ void minimizePars() {
                 std::array<double, 4>{0.186022, 17.6546, 22.6421, 0.0}};
             std::vector<double> Actual_Current_several = {1490.0, 1490.0, 1490.0, 1490.0, 1490.0};
             std::vector<double> Reference_Current_several = {1490.0, 1490.0, 1490.0, 1490.0, 1490.0};
-            std::vector<double> Reference_PoQ_several = {1.527872, 1.7092484, 1.9902324, 2.0717421, 2.2532898};
+            std::vector<double> Reference_PoQ_several = {1.547028, 1.7279658, 2.0073843, 2.0898377, 2.2711608};
 
             auto objective = [&](const double* par) {
                 return MinimizeDelta_several_runs(
@@ -83,14 +94,21 @@ void minimizePars() {
 
                 double start = gRandom->Uniform( par_min[i]*0.9,  par_max[i]*0.9);
                 minimizer->SetLimitedVariable(i, ("par" + std::to_string(i+1)).c_str(), start, step_size[i], par_min[i], par_max[i]);
+
+                // double start = gRandom->Uniform( -initial_guess[i]/20,  initial_guess[i]/20 );
+                // minimizer->SetLimitedVariable(i, ("par" + std::to_string(i+1)).c_str(), initial_guess[i]+start, step_size[i], par_min[i], par_max[i]);
+
             }
 
             // Minimize
             minimizer->Minimize();
             double min_val = minimizer->MinValue();
             std::cout << "Found minimum: " << min_val << std::endl;
+            int status = minimizer->Status();
+            std::cout << "Status: " << status << std::endl;
 
-            if (min_val < target_delta) {
+
+            if (min_val < target_delta ) { //  && (status == 0 || status == 1)) {
 
                 const double* result = minimizer->X();
 

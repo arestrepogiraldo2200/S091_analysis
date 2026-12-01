@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////////////////////////////////
 // Definitions of strings and histograms 
-char fname[200];
+char fname1[200], fname2[200], fname3[200], fname4[200], fname5[200], fname6[200], fname7[200], fname8[200], fname9[200], fname10[200], fname11[200], fname12[200], fname13[200], fname14[200], fname15[200], fname16[200], fname17[200], fname18[200], fname19[200], fname20[200], fname21[200], fname22[200], fname23[200], fname24[200], fname25[200], fname26[200], fname27[200];
 char histname[200];
 int tpat;
 
@@ -71,43 +71,88 @@ void analysis_angular_correlations(){
     /////////////////////////////////////////////////////////////////////////////////////////
     // Load the root file 
 
-    TChain* chain = new TChain("evt");   // ??? Not sure why is this needed
-    sprintf(fname, "./main0252_0001_unpacked_califa_ToFD_LOS.root");
-    //sprintf(fname, "./main0252_0001_unpacked_025_final.root");
-    //sprintf(fname, "./sim.root");
+    // TChain* chain = new TChain("evt");   // ??? Not sure why is this needed
+    // sprintf(fname, "./main0252_0001_unpacked_califa_ToFD_LOS.root");
+    // //sprintf(fname, "./main0252_0001_unpacked_025_final.root");
+    // //sprintf(fname, "./sim.root");
+
+    // chain->Reset();
+    // chain->Add(fname); 
+
+
+ /////////////////////////////////////////////////////////////////////////////////////////
+    // Load the root file 
+
+    TChain* chain = new TChain("evt"); 
+
+    //sprintf(fname1,"./merged_MDF_runs.root"); 
+    // sprintf(fname1,"./merged_MDF_runs_v3.root");
+    // sprintf(fname1,"./main0280_0001_unpacked_NEW_TOFD.root");
+
+    // 12C secondary
+    sprintf(fname1,"../MDF/main0274_0001_unpacked_los.root");
+    sprintf(fname2,"../MDF/main0275_0001_unpacked_los.root");
+    sprintf(fname3,"../MDF/main0276_0001_unpacked_los.root");
+    sprintf(fname4,"../MDF/main0277_0001_unpacked_los.root");
+    sprintf(fname5,"../MDF/main0278_0001_unpacked_los.root");
+    sprintf(fname6,"../MDF/main0279_0001_unpacked_los.root");
+    sprintf(fname7,"../MDF/main0280_0001_unpacked_los.root");
+    sprintf(fname8,"../MDF/main0281_0001_unpacked_los.root");
+    sprintf(fname9,"../MDF/main0282_0001_unpacked_los.root");
+    sprintf(fname10,"../MDF/main0283_0001_unpacked_los.root");
+    sprintf(fname11,"../MDF/main0284_0001_unpacked_los.root");
+    sprintf(fname12,"../MDF/main0285_0001_unpacked_los.root");
+    sprintf(fname13,"../MDF/main0286_0001_unpacked_los.root");
+
 
     chain->Reset();
-    chain->Add(fname); 
+    chain->Add(fname1); 
+    chain->Add(fname2); 
+    chain->Add(fname3); 
+    chain->Add(fname4); 
+    chain->Add(fname5); 
+    chain->Add(fname6); 
+    chain->Add(fname7); 
+    chain->Add(fname8); 
+    chain->Add(fname9); 
+    chain->Add(fname10); 
+    chain->Add(fname11); 
+    chain->Add(fname12); 
+    chain->Add(fname13); 
     
+
     /////////////////////////////////////////////////////////////////////////////////////////
     // Load the branches with data as TClonesArrays 
 
-	R3BEventHeader* header = new R3BEventHeader;    
-    TBranch* branchData = chain->GetBranch("EventHeader.");
-    branchData->SetAddress(&header);    
-    
-	TClonesArray*  hitLOS = new TClonesArray("R3BLosHitData",5);  // Create array of objects of type R3BLosHitData. What is the use of the second argument ????
-	R3BLosHitData** hitLos;                                       // Creates an array of pointers of type R3BLosHitData
-	TBranch *branchHitLOS = chain->GetBranch("LosHit");           // Create an object of type TBranch and save on it the branch LosHit of the tree. GetBranch returns a pointer
-	branchHitLOS->SetAddress(&hitLOS);                            // Sets address of the clones to the branch  ???? Do not understand this
-	Long64_t LosHitPerEvent = 0;                                  // Hits per event in LOS detector
+	// R3BEventHeader* header = new R3BEventHeader;    
+    // TBranch* branchData = chain->GetBranch("EventHeader.");
+    // branchData->SetAddress(&header);    
 
-	TClonesArray*  hitTOFD = new TClonesArray("R3BTofdHitData",5);
+    // Load the branches with data as TClonesArrays 
+	R3BEventHeader* header = new R3BEventHeader;    
+    chain->SetBranchAddress("EventHeader.", &header);
+
+    TClonesArray*  hitLOS = new TClonesArray("R3BLosHitData",5); 
+	R3BLosHitData** hitLos;            
+    chain->SetBranchAddress("LosHit", &hitLOS);                        
+	Long64_t LosHitPerEvent = 0;  
+
+	TClonesArray* hitTOFD = new TClonesArray("R3BTofdHitData",5);
 	R3BTofdHitData** hitTofd;
-	TBranch *branchHitTOFD = chain->GetBranch("TofdHit");
-	branchHitTOFD->SetAddress(&hitTOFD);
+	chain->SetBranchAddress("TofdHit", &hitTOFD);
 	Long64_t TofdHitPerEvent = 0;  	
 
-    TClonesArray*  hitCALIFA = new TClonesArray("R3BCalifaClusterData",5);
+
+    TClonesArray* hitCALIFA = new TClonesArray("R3BCalifaClusterData",5);
 	R3BCalifaClusterData** clusterCalifa;
-	TBranch *branchHitCALIFA = chain->GetBranch("CalifaClusterData");
-	branchHitCALIFA->SetAddress(&hitCALIFA);
-	Long64_t CalifaHitPerEvent = 0;  	
+	chain->SetBranchAddress("CalifaClusterData", &hitCALIFA);
+	Long64_t CalifaHitPerEvent = 0;  
+
 
     /////////////////////////////////////////////////////////////////////////////////////////
 	
 	Long64_t nevent = chain->GetEntries();
-	cout << "Number of events in " << fname << " : " << nevent << endl;
+	cout << "Number of events in the tree: " << nevent << endl;
 
 	for(Long64_t e=0; e<nevent; e++)
 	{   
@@ -118,36 +163,18 @@ void analysis_angular_correlations(){
 	    chain->GetEvent(e);
 	    
         // Entries of LOS and TOFD per event in the chain of trees
-        tpat            = header->GetTpat();
+        // tpat            = header->GetTpat();
 	    LosHitPerEvent  = hitLOS->GetEntriesFast();
 	    TofdHitPerEvent = hitTOFD->GetEntriesFast();
         CalifaHitPerEvent = hitCALIFA->GetEntriesFast();
         // cout << CalifaHitPerEvent << "\n";
 
-        if ((tpat & 8) == 8){
-            
-            /////////////////////////////////////////////////////////////////////////////////////////
+        // if ((tpat & 8) == 8){
 
-            if(LosHitPerEvent>0){                                     // If there are hits in event 
+        /////////////////////////////////////////////////////////////////////////////////////////
 
-                hitLos = new R3BLosHitData*[LosHitPerEvent];          // Initialization of hitLos as an array of pointers. Contains all hits in event
-                
-                for(int p = 0; p < LosHitPerEvent; p++){
+        if(LosHitPerEvent==1){                                     // If there are hits in event 
 
-                    hitLos[p] =(R3BLosHitData*)hitLOS->At(p);
-
-                    double x_LOS = (hitLos[p]->fX_cm);
-                    double y_LOS = (hitLos[p]->fY_cm);
-                    double T_LOS = (hitLos[p]->fTime_ns);
-                    double z_LOS = (hitLos[p]->fZ);
-
-                    h_LOSBeam->Fill(x_LOS,y_LOS);
-                    h_LOSQ->Fill(z_LOS);
-                    
-                }
-                if(LosHitPerEvent) delete[] hitLos;
-            }
-            
             /////////////////////////////////////////////////////////////////////////////////////////
 
             bool b_tofdq5 = false;
@@ -166,7 +193,6 @@ void analysis_angular_correlations(){
                     double TOFD_Y = hitTofd[p]->GetY();
                     int bar = hitTofd[p]->GetBarId();
                     
-
                     ///////////////////////////////////////////
                     // Charge correlation
                     if (TOFD_Id == 1) Eloss1.push_back(Eloss);
@@ -186,7 +212,7 @@ void analysis_angular_correlations(){
 
             if(b_tofdq5==true){
 
-                if( CalifaHitPerEvent == 3 ){
+                if( CalifaHitPerEvent == 2 ){
 
                     clusterCalifa = new R3BCalifaClusterData*[CalifaHitPerEvent];
                     double thetasum = 0;
@@ -198,7 +224,7 @@ void analysis_angular_correlations(){
                         double theta = clusterCalifa[p]->GetTheta();
                         double phi   = clusterCalifa[p]->GetPhi();
 
-                        if ( E > 80000 ){
+                        if ( E > 20000 ){
                             thetasum += theta;
                         } 
                     }
@@ -315,7 +341,8 @@ void analysis_angular_correlations(){
                     }
                 }
             } 
-        }  
+        }
+        
 	}
 
 // cout << Eloss1.size() << "   " << Eloss2.size();

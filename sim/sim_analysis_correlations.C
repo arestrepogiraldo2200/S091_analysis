@@ -1,3 +1,4 @@
+
 /////////////////////////////////////////////////////////////////////////////////////////
 // Definitions of strings and histograms 
 char fname[200];
@@ -35,7 +36,7 @@ void sim_analysis_correlations(){
     /////////////////////////////////////////////////////////////////////////////////////////
     
     // Load the root file 
-    TFile *rootfile = TFile::Open("quasi_C16_beam.root");
+    TFile *rootfile = TFile::Open("quasi_merged.root");
     //TFile *rootfile = TFile::Open("quasi_H1_beam.root");
 
     TTree *tree = (TTree*) rootfile->Get("tree");    
@@ -66,6 +67,10 @@ void sim_analysis_correlations(){
         h_PHI->Fill(phi1, phi2);
         h_E->Fill(E1 + E2);
         h_ECORR->Fill(E1, E2);
+
+       // Simmetrization of the angles for p,pd
+        h_THETA->Fill(theta2, theta1);
+        h_PHI->Fill(phi2, phi1);
 
     }
 	

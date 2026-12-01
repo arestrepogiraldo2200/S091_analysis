@@ -54,9 +54,9 @@ void runsim(Int_t nEvents = 10000) {
   // Input event file in the case of ascii generator
   TString fEventFile;
   if (fGenerator.CompareTo("ascii") == 0)
-    fEventFile = "quasi_ascii_C16_beam.txt"; //not updated for this experiment
+    fEventFile = "quasi_ascii.txt"; //not updated for this experiment
   else if (fGenerator.CompareTo("inclroot") == 0)
-    fEventFile = "p_C16_1250.root";
+    fEventFile = "quasi.root";
 
   Int_t fFieldMap = -1;          // Magentic field map selector
   Double_t fMeasCurrent = 2000.; // Magnetic field current

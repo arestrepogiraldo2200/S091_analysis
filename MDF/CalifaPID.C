@@ -69,11 +69,11 @@ void SlicePeaks(TH2D* h2, std::vector<double>& xs, std::vector<double>& ys, int 
 }
 
 // When getting a specific crystal
-int target_crystal = 4272; 
-// int target_crystal = 4300; 
+// int target_crystal = 4272;//around 5000 
+int target_crystal = 4900; 
 // int target_crystal = -1; 
 
-char fname1[200], fname2[200], fname3[200], fname4[200], fname5[200], fname6[200], fname7[200], fname8[200], fname9[200], fname10[200], fname11[200], fname12[200], fname13[200];
+char fname1[200], fname2[200], fname3[200], fname4[200], fname5[200], fname6[200], fname7[200], fname8[200], fname9[200], fname10[200], fname11[200], fname12[200], fname13[200], fname14[200], fname15[200], fname16[200], fname17[200], fname18[200], fname19[200], fname20[200], fname21[200], fname22[200], fname23[200], fname24[200], fname25[200], fname26[200], fname27[200];
 
 void CalifaPID(){
 
@@ -121,22 +121,86 @@ void CalifaPID(){
     // Load the root file 
     TChain* chain = new TChain("evt"); 
     // sprintf(fname1,"./main0280_0001_unpacked_los.root");
-    // sprintf(fname1,"./main0252_0001_unpacked_MDF_2.root");
-    sprintf(fname1,"./main0274_0001_unpacked_los.root");
-    sprintf(fname2,"./main0275_0001_unpacked_los.root");
-    sprintf(fname3,"./main0276_0001_unpacked_los.root");
-    sprintf(fname4,"./main0277_0001_unpacked_los.root");
-    sprintf(fname5,"./main0278_0001_unpacked_los.root");
-    sprintf(fname6,"./main0279_0001_unpacked_los.root");
-    sprintf(fname7,"./main0280_0001_unpacked_los.root");
-    sprintf(fname8,"./main0281_0001_unpacked_los.root");
-    sprintf(fname9,"./main0282_0001_unpacked_los.root");
-    sprintf(fname10,"./main0283_0001_unpacked_los.root");
-    sprintf(fname11,"./main0284_0001_unpacked_los.root");
-    sprintf(fname12,"./main0285_0001_unpacked_los.root");
-    sprintf(fname13,"./main0286_0001_unpacked_los.root");
+    // // sprintf(fname1,"./main0252_0001_unpacked_MDF_2.root");
+    // sprintf(fname1,"./main0274_0001_unpacked_los.root");
+    // sprintf(fname2,"./main0275_0001_unpacked_los.root");
+    // sprintf(fname3,"./main0276_0001_unpacked_los.root");
+    // sprintf(fname4,"./main0277_0001_unpacked_los.root");
+    // sprintf(fname5,"./main0278_0001_unpacked_los.root");
+    // sprintf(fname6,"./main0279_0001_unpacked_los.root");
+    // sprintf(fname7,"./main0280_0001_unpacked_los.root");
+    // sprintf(fname8,"./main0281_0001_unpacked_los.root");
+    // sprintf(fname9,"./main0282_0001_unpacked_los.root");
+    // sprintf(fname10,"./main0283_0001_unpacked_los.root");
+    // sprintf(fname11,"./main0284_0001_unpacked_los.root");
+    // sprintf(fname12,"./main0285_0001_unpacked_los.root");
+    // sprintf(fname13,"./main0286_0001_unpacked_los.root");
 
-    // sprintf(fname1,"./main0126_0001_unpacked_lo.root");
+    // sprintf(fname1,"./main0173_0001_unpacked_los.root");
+
+    // chain->Reset();
+    // chain->Add(fname1); 
+    // chain->Add(fname2); 
+    // chain->Add(fname3); 
+    // chain->Add(fname4); 
+    // chain->Add(fname5); 
+    // chain->Add(fname6); 
+    // chain->Add(fname7); 
+    // chain->Add(fname8); 
+    // chain->Add(fname9); 
+    // chain->Add(fname10); 
+    // chain->Add(fname11); 
+    // chain->Add(fname12); 
+    // chain->Add(fname13); 
+
+
+    // sprintf(fname1,"./main0231_0001_unpacked_los.root");
+    // sprintf(fname2,"./main0232_0001_unpacked_los.root");
+    // sprintf(fname3,"./main0233_0001_unpacked_los.root");
+    // sprintf(fname4,"./main0234_0001_unpacked_los.root");
+    // sprintf(fname5,"./main0235_0001_unpacked_los.root");
+    // sprintf(fname6,"./main0236_0001_unpacked_los.root");
+    // sprintf(fname7,"./main0237_0001_unpacked_los.root");
+    // sprintf(fname8,"./main0238_0001_unpacked_los.root");
+    // sprintf(fname9,"./main0239_0001_unpacked_los.root");
+    // sprintf(fname10,"./main0240_0001_unpacked_los.root");
+    // sprintf(fname11,"./main0241_0001_unpacked_los.root");
+    // sprintf(fname12,"./main0242_0001_unpacked_los.root");
+    // sprintf(fname13,"./main0243_0001_unpacked_los.root");
+    // sprintf(fname14,"./main0244_0001_unpacked_los.root");
+    // sprintf(fname15,"./main0245_0001_unpacked_los.root");
+    // sprintf(fname16,"./main0246_0001_unpacked_los.root");
+    // sprintf(fname17,"./main0247_0001_unpacked_los.root");
+    // sprintf(fname18,"./main0248_0001_unpacked_los.root");
+    // sprintf(fname19,"./main0249_0001_unpacked_los.root");
+    // sprintf(fname20,"./main0250_0001_unpacked_los.root");
+    // sprintf(fname21,"./main0251_0001_unpacked_los.root");
+    // sprintf(fname22,"./main0252_0001_unpacked_los.root");
+
+
+    sprintf(fname1,"./main0173_0001_unpacked_los.root");
+    sprintf(fname2,"./main0174_0001_unpacked_los.root");
+    sprintf(fname3,"./main0175_0001_unpacked_los.root");
+    sprintf(fname4,"./main0176_0001_unpacked_los.root");
+    sprintf(fname5,"./main0177_0001_unpacked_los.root");
+    sprintf(fname6,"./main0178_0001_unpacked_los.root");
+    sprintf(fname7,"./main0179_0001_unpacked_los.root");
+    sprintf(fname8,"./main0180_0001_unpacked_los.root");
+    sprintf(fname9,"./main0181_0001_unpacked_los.root");
+    sprintf(fname10,"./main0182_0001_unpacked_los.root");
+    sprintf(fname11,"./main0183_0001_unpacked_los.root");
+    sprintf(fname12,"./main0184_0001_unpacked_los.root");
+    sprintf(fname13,"./main0185_0001_unpacked_los.root");
+    sprintf(fname14,"./main0186_0001_unpacked_los.root");
+    sprintf(fname15,"./main0187_0001_unpacked_los.root");
+    sprintf(fname16,"./main0188_0001_unpacked_los.root");
+    sprintf(fname17,"./main0189_0001_unpacked_los.root");
+    sprintf(fname18,"./main0190_0001_unpacked_los.root");
+    sprintf(fname19,"./main0191_0001_unpacked_los.root");
+    sprintf(fname20,"./main0192_0001_unpacked_los.root");
+    sprintf(fname21,"./main0193_0001_unpacked_los.root");
+    sprintf(fname22,"./main0194_0001_unpacked_los.root");
+
 
     chain->Reset();
     chain->Add(fname1); 
@@ -152,6 +216,15 @@ void CalifaPID(){
     chain->Add(fname11); 
     chain->Add(fname12); 
     chain->Add(fname13); 
+    chain->Add(fname14); 
+    chain->Add(fname15); 
+    chain->Add(fname16); 
+    chain->Add(fname17); 
+    chain->Add(fname18); 
+    chain->Add(fname19); 
+    chain->Add(fname20); 
+    chain->Add(fname21); 
+    chain->Add(fname22); 
 
     /////////////////////////////////////////////////////////////////////////////////////////
     // Load the branches with data as TClonesArrays 
@@ -247,7 +320,7 @@ void CalifaPID(){
             if ( califaR == true && califaL == true){
                 if ( EL > 20000 && ER > 20000){
                     if (  abs( abs(phiTL) + abs(phiTR) - 3.1415926535)  < tolerance_phi) {
-                        if (  abs( abs(thetaTL) + abs(thetaTR) - 1.41372)  < tolerance_theta) {
+                        if (  abs( abs(thetaTL) + abs(thetaTR) - 1.41372)  < tolerance_theta) {    // Condition only for the (p,2p) reaction
 
                             // Search over each crystal
                             for(int q = 0; q < CalifaCalPerEvent; q++){

@@ -14,6 +14,8 @@ double recalib_tofd_c2[4][44] = {{0.0}};
 TH2F* bar_Eloss[4];
 TH2F* bar_Eloss_rec[4];
 
+TH2F* ToF_vs_Bar[4];
+
 // Loads recalibration parameters of TOFD
 bool LoadCalibrationMatrix(const TString& fileName, double values[4][44]){
     std::ifstream input(fileName.Data());
@@ -53,6 +55,11 @@ void ToFD_MDF(){
     bar_Eloss_rec[2] = new TH2F("Eloss plane 3 recalibrated", "Eloss plane 3 recalibrated", 44, 0, 45, nbins_Q, 0, max_charge);
     bar_Eloss_rec[3] = new TH2F("Eloss plane 4 recalibrated", "Eloss plane 4 recalibrated", 44, 0, 45, nbins_Q, 0, max_charge);
 
+    ToF_vs_Bar[0] = new TH2F("ToF plane 1", "ToF plane 1", 44, 0, 45, 3000, 0, 5000);
+    ToF_vs_Bar[1] = new TH2F("ToF plane 2", "ToF plane 2", 44, 0, 45, 3000, 0, 5000);
+    ToF_vs_Bar[2] = new TH2F("ToF plane 3", "ToF plane 3", 44, 0, 45, 3000, 0, 5000);
+    ToF_vs_Bar[3] = new TH2F("ToF plane 4", "ToF plane 4", 44, 0, 45, 3000, 0, 5000);
+
     for(int a=0; a<4; a++) {
         bar_Eloss[a]->GetXaxis()->SetTitle("Bar ID");
         bar_Eloss[a]->GetYaxis()->SetTitle("Q"); 
@@ -76,14 +83,14 @@ void ToFD_MDF(){
     sprintf(fname3,"./main0276_0001_unpacked_los.root");
     sprintf(fname4,"./main0277_0001_unpacked_los.root");
     sprintf(fname5,"./main0278_0001_unpacked_los.root");
-    sprintf(fname6,"./main0279_0001_unpacked_los.root");
-    sprintf(fname7,"./main0280_0001_unpacked_los.root");
-    sprintf(fname8,"./main0281_0001_unpacked_los.root");
-    sprintf(fname9,"./main0282_0001_unpacked_los.root");
-    sprintf(fname10,"./main0283_0001_unpacked_los.root");
-    sprintf(fname11,"./main0284_0001_unpacked_los.root");
-    sprintf(fname12,"./main0285_0001_unpacked_los.root");
-    sprintf(fname13,"./main0286_0001_unpacked_los.root");
+    // sprintf(fname6,"./main0279_0001_unpacked_los.root");
+    // sprintf(fname7,"./main0280_0001_unpacked_los.root");
+    // sprintf(fname8,"./main0281_0001_unpacked_los.root");
+    // sprintf(fname9,"./main0282_0001_unpacked_los.root");
+    // sprintf(fname10,"./main0283_0001_unpacked_los.root");
+    // sprintf(fname11,"./main0284_0001_unpacked_los.root");
+    // sprintf(fname12,"./main0285_0001_unpacked_los.root");
+    // sprintf(fname13,"./main0286_0001_unpacked_los.root");
 
     chain->Reset();
     chain->Add(fname1); 
@@ -91,14 +98,14 @@ void ToFD_MDF(){
     chain->Add(fname3); 
     chain->Add(fname4); 
     chain->Add(fname5); 
-    chain->Add(fname6); 
-    chain->Add(fname7); 
-    chain->Add(fname8); 
-    chain->Add(fname9); 
-    chain->Add(fname10); 
-    chain->Add(fname11); 
-    chain->Add(fname12); 
-    chain->Add(fname13); 
+    // chain->Add(fname6); 
+    // chain->Add(fname7); 
+    // chain->Add(fname8); 
+    // chain->Add(fname9); 
+    // chain->Add(fname10); 
+    // chain->Add(fname11); 
+    // chain->Add(fname12); 
+    // chain->Add(fname13); 
 
     // Load the branches with data as TClonesArrays 
 	R3BEventHeader* header = new R3BEventHeader;    
@@ -139,20 +146,28 @@ void ToFD_MDF(){
                 int bar      = hitTofd[p]->GetBarId();   
                 double Eloss = hitTofd[p]->GetEloss();
                 double Eloss_new = recalib_tofd_c0[TOFD_Id-1][bar-1] + recalib_tofd_c1[TOFD_Id-1][bar-1]*Eloss + recalib_tofd_c2[TOFD_Id-1][bar-1]*Eloss*Eloss;
-
+                double ToF = hitTofd[p]->GetTof();
+                
                 switch (TOFD_Id) {
                     case 1:
                         bar_Eloss[0]->Fill(bar, Eloss);
                         bar_Eloss_rec[0]->Fill(bar, Eloss_new);
+                        ToF_vs_Bar[0]->Fill(bar, ToF);
+
                     case 2:
                         bar_Eloss[1]->Fill(bar, Eloss);
                         bar_Eloss_rec[1]->Fill(bar, Eloss_new);
+                        ToF_vs_Bar[1]->Fill(bar, ToF);
+
                     case 3:
                         bar_Eloss[2]->Fill(bar, Eloss);
                         bar_Eloss_rec[2]->Fill(bar, Eloss_new);
+                        ToF_vs_Bar[2]->Fill(bar, ToF);
+
                     case 4:
                         bar_Eloss[3]->Fill(bar, Eloss);
                         bar_Eloss_rec[3]->Fill(bar, Eloss_new);
+                        ToF_vs_Bar[3]->Fill(bar, ToF);
                 }
             }
         }         
@@ -191,4 +206,22 @@ void ToFD_MDF(){
     TCanvas* c_bar_Eloss_rec3 = new TCanvas();
     c_bar_Eloss_rec3->cd(1);
     bar_Eloss_rec[3]->Draw("colz");
+
+    // Recalibrated histograms
+    TCanvas* ToF_vs_Bar1 = new TCanvas();
+    ToF_vs_Bar1->cd(1);
+    ToF_vs_Bar[0]->Draw("colz");
+
+    TCanvas* ToF_vs_Bar2 = new TCanvas();
+    ToF_vs_Bar2->cd(1);
+    ToF_vs_Bar[1]->Draw("colz");
+
+    TCanvas* ToF_vs_Bar3 = new TCanvas();
+    ToF_vs_Bar3->cd(1);
+    ToF_vs_Bar[2]->Draw("colz");
+
+    TCanvas* ToF_vs_Bar4 = new TCanvas();
+    ToF_vs_Bar4->cd(1);
+    ToF_vs_Bar[3]->Draw("colz");
+
 }

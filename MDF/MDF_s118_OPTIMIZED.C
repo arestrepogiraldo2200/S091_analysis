@@ -18,15 +18,18 @@ int tpat;
 // TString MDF_PoQ_file = "./13C_MDF_params.txt";
 // TString MDF_PoQ_file = "./14C_MDF_params.txt";
 TString MDF_PoQ_file = "./MDF_params.txt";
-TString MDF_PoQ_file_path = "./MDF_params_path.txt";
+// TString MDF_PoQ_file = "./MDF_params_path.txt";
 // TString MDF_PoQ_file = "./MDF_PoQ_1456A_20240221.txt";
 
-const TString isotopeTag = "14C_test";
-const TString incommingC = "14C";
+const TString isotopeTag = "10C_test_new";
+const TString incommingC = "10C";
+const TString incommingCcurrent = "10C";
+
 const TString outputRootDir = Form("%s_mdf", isotopeTag.Data());
 const TString outputPngDir = Form("%s_mdf", isotopeTag.Data());
 const TString detectorLabFile = Form("%s/%s_lab.root", outputRootDir.Data(), isotopeTag.Data());
 const TString outputRootFile = Form("%s/%s_mdf.root", outputRootDir.Data(), isotopeTag.Data());
+Double_t Actual_Current;     
 
 // Constant beta. Calculated with lise++ from the Brho of FRS
 // const double beta_b  = 0.6832911;   // 10C
@@ -511,10 +514,6 @@ void MDF_s118_OPTIMIZED(){
     LoadCalibrationMatrix("./recalib_tofd_c1.txt", recalib_tofd_c1);
     LoadCalibrationMatrix("./recalib_tofd_c2.txt", recalib_tofd_c2);
 
-    // LoadCalibrationMatrix("./quad_c0.txt", recalib_tofd_c0);
-    // LoadCalibrationMatrix("./quad_c1.txt", recalib_tofd_c1);
-    // LoadCalibrationMatrix("./quad_c2.txt", recalib_tofd_c2);
-
     /////////////////////////////////////////////////////////////////////////////////////////
     // Load the root file 
 
@@ -523,6 +522,7 @@ void MDF_s118_OPTIMIZED(){
     //sprintf(fname1,"./merged_MDF_runs.root"); 
     // sprintf(fname1,"./merged_MDF_runs_v3.root");
     // sprintf(fname1,"./main0280_0001_unpacked_NEW_TOFD.root");
+    // sprintf(fname1,"./merged_MDF_runs_new.root"); 
 
     // MDF runs
     // sprintf(fname1,"./main0326_0001_unpacked_MDF_v3.root");        // 10C
@@ -531,11 +531,13 @@ void MDF_s118_OPTIMIZED(){
     // sprintf(fname1,"./main0324_0001_unpacked_MDF_v3.root");        // 13C
     // sprintf(fname1,"./main0325_0001_unpacked_MDF_v3.root");        // 14C
 
-    // sprintf(fname1,"./merged_partial.root"); 
-    // sprintf(fname1,"./main0280_0001_unpacked_los.root");
-    // sprintf(fname1,"./main0252_0001_unpacked_los.root");
-    // sprintf(fname1,"./main0252_0001_unpacked_MDF_2.root");
-    // sprintf(fname1,"./main0280_0001_unpacked_los.root");
+    // MDF runs FRS
+    // sprintf(fname1,"./main0326_0001_unpacked_los.root");        // 10C
+    // sprintf(fname1,"./main0321_0001_unpacked_los.root");        // 11C
+    // sprintf(fname1,"./main0327_0001_unpacked_los.root");        // 12C
+    // sprintf(fname1,"./main0324_0001_unpacked_los.root");        // 13C
+    // sprintf(fname1,"./main0325_0001_unpacked_los.root");        // 14C
+    // sprintf(fname1,"./merged_MDF_runs_new.root");               // All MDF carbons
 
     // 12C secondary
     // sprintf(fname1,"./main0274_0001_unpacked_los.root");
@@ -577,7 +579,7 @@ void MDF_s118_OPTIMIZED(){
     // sprintf(fname22,"./main0194_0001_unpacked_los.root");
 
     // 10C beam
-    // sprintf(fname1,"./main0197_0001_unpacked_los.root");
+    sprintf(fname1,"./main0197_0001_unpacked_los.root");
     // sprintf(fname2,"./main0198_0001_unpacked_los.root");
     // sprintf(fname3,"./main0199_0001_unpacked_los.root");
     // sprintf(fname4,"./main0200_0001_unpacked_los.root");
@@ -651,7 +653,7 @@ void MDF_s118_OPTIMIZED(){
     // sprintf(fname22,"./main0252_0001_unpacked_los.root");
 
     // sprintf(fname1,"./main0202_0001_unpacked_los.root"); //10C
-    sprintf(fname1,"./main0260_0001_unpacked_los.root"); //14C
+    // sprintf(fname1,"./main0260_0001_unpacked_los.root"); //14C
     // sprintf(fname1,"./main0240_0001_unpacked_los.root"); //16C
 
     // Cut in FRS incomming beam
@@ -716,13 +718,17 @@ void MDF_s118_OPTIMIZED(){
     // MWPC_avrg26 = averageMWPC1(fname26);
     // MWPC_avrg27 = averageMWPC1(fname27);
 
+
+    MWPC_avrg = MWPC_avrg1;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13)/13;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13 + MWPC_avrg14 + MWPC_avrg15 +  MWPC_avrg16 + MWPC_avrg17 + MWPC_avrg18 + MWPC_avrg19 + MWPC_avrg20 + MWPC_avrg21 + MWPC_avrg22)/22;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11)/11;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13 + MWPC_avrg14 + MWPC_avrg15 +  MWPC_avrg16 + MWPC_avrg17 + MWPC_avrg18 + MWPC_avrg19)/19;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13 + MWPC_avrg14 + MWPC_avrg15 +  MWPC_avrg16 + MWPC_avrg17 + MWPC_avrg18 + MWPC_avrg19 + MWPC_avrg20 + MWPC_avrg21 + MWPC_avrg22 + MWPC_avrg23 + MWPC_avrg24 + MWPC_avrg25 + MWPC_avrg26 + MWPC_avrg27)/27;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5)/5;
-    MWPC_avrg = MWPC_avrg1;
+    // MWPC_avrg = (MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13 + MWPC_avrg14 + MWPC_avrg15 +  MWPC_avrg16 + MWPC_avrg17 + MWPC_avrg18 + MWPC_avrg19 + MWPC_avrg20 + MWPC_avrg21 + MWPC_avrg22)/14;
+    // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 )/3;
+
 
     // Load the branches with data as TClonesArrays 
 	R3BEventHeader* header = new R3BEventHeader;    
@@ -829,6 +835,32 @@ void MDF_s118_OPTIMIZED(){
     double FRSBrho;
     double FRSgamma;
 
+        // Currents of GLAD
+    if (incommingCcurrent== "10C") {
+        Actual_Current = 1150;
+        cout << "Secondary beam of " << incommingCcurrent << ". GLAD current: " << Actual_Current << endl;
+    }
+    else if (incommingCcurrent== "12Cp") { 
+        Actual_Current = 1456;
+        cout << "Primarty beam of " << incommingCcurrent << ". GLAD current: " << Actual_Current << endl;
+    }
+    else if (incommingCcurrent== "12Cs") { 
+        Actual_Current = 1456;
+        cout << "Secondary beam of " << incommingCcurrent << ". GLAD current: " << Actual_Current << endl;
+    }
+    else if (incommingCcurrent== "14C") { 
+        Actual_Current = 1680;
+        cout << "Secondary beam of " << incommingCcurrent << ". GLAD current: " << Actual_Current << endl;
+    }
+    else if (incommingCcurrent== "16C") { 
+        Actual_Current = 1960;
+        cout << "Secondary beam of " << incommingCcurrent << ". GLAD current: " << Actual_Current << endl;
+    }
+    else if (incommingCcurrent== "MDF") { 
+        Actual_Current = 1490;
+        cout << "Secondary beam of " << incommingCcurrent << ". GLAD current: " << Actual_Current << endl;
+    }
+
 	for(Long64_t e=0; e < nevent; e++){
 
         // Cleaning the vectors 
@@ -889,7 +921,10 @@ void MDF_s118_OPTIMIZED(){
 
         /////////////////////////////////////////////////////////////////////////////////////////
         // if ((TofdHitPerEvent == 4 || TofdHitPerEvent == 5) && LosHitPerEvent  == 1 && Mwpc1HitPerEvent == 1 && Fi32HitPerEvent == 1 && (Fi31HitPerEvent == 1 || Fi33HitPerEvent == 1) ){
-        if (TofdHitPerEvent == 4 && LosHitPerEvent  == 1 && Mwpc1HitPerEvent == 1 && Fi32HitPerEvent == 1 && (Fi31HitPerEvent == 1 || Fi33HitPerEvent == 1) ){
+        // if (TofdHitPerEvent == 4 && LosHitPerEvent  == 1 && Mwpc1HitPerEvent == 1 && Fi32HitPerEvent == 1 && (Fi31HitPerEvent == 1 || Fi33HitPerEvent == 1) ){
+
+        // Multiplicity in CALIFA constraint for physics runs
+        if (CalifaHitPerEvent==2 && TofdHitPerEvent == 4 && LosHitPerEvent  == 1 && Mwpc1HitPerEvent == 1 && Fi32HitPerEvent == 1 && (Fi31HitPerEvent == 1 || Fi33HitPerEvent == 1) ){
 
             /////////////////////////////////////////////////////////////////////////////////////////
             // Incomming PID
@@ -916,41 +951,95 @@ void MDF_s118_OPTIMIZED(){
                     double AoZ_semimajor;
                     double Z_semimajor; 
 
-                    if (incommingC== "10C") {
+                    if (incommingC.Contains("10C")) {
                         Z0   = 5.99124; 
                         AoZ0 = 1.6704; 
                         AoZ_semimajor = 3*0.00333818;
                         Z_semimajor = 3*0.115022;
+
+                        b_AoZ_vs_Z = AoZ_vs_Z(Z, Z0, AoZ, AoZ0, AoZ_semimajor, Z_semimajor);
+                        if (b_AoZ_vs_Z == true){
+                            h_AoZvsZ_FRS_cut->Fill(AoZ, Z);
+                            break;
+                        }  
                     }
-                    else if (incommingC== "12C") { 
+                    if (incommingC.Contains("11C")) {
+                        Z0   = 5.93806; 
+                        AoZ0 = 1.83624; 
+                        AoZ_semimajor = 3*0.000769833;
+                        Z_semimajor = 3*0.104923;
+
+                        b_AoZ_vs_Z = AoZ_vs_Z(Z, Z0, AoZ, AoZ0, AoZ_semimajor, Z_semimajor);
+                        if (b_AoZ_vs_Z == true){
+                            h_AoZvsZ_FRS_cut->Fill(AoZ, Z);
+                            break;
+                        }  
+                    }
+                    if (incommingC.Contains("12Cp")) { 
                         Z0   = 5.9343; 
                         AoZ0 = 2.00072; 
                         AoZ_semimajor = 3*0.00125541;
                         Z_semimajor = 3*0.107835; 
+
+                        b_AoZ_vs_Z = AoZ_vs_Z(Z, Z0, AoZ, AoZ0, AoZ_semimajor, Z_semimajor);
+                        if (b_AoZ_vs_Z == true){
+                            h_AoZvsZ_FRS_cut->Fill(AoZ, Z);
+                            break;
+                        }  
                     }
-                    else if (incommingC== "14C") { 
+                    if (incommingC.Contains("12Cs")) { 
+                        Z0   = 5.9343; 
+                        AoZ0 = 2.00072; 
+                        AoZ_semimajor = 3*0.00125541;
+                        Z_semimajor = 3*0.107835; 
+
+                        b_AoZ_vs_Z = AoZ_vs_Z(Z, Z0, AoZ, AoZ0, AoZ_semimajor, Z_semimajor);
+                        if (b_AoZ_vs_Z == true){
+                            h_AoZvsZ_FRS_cut->Fill(AoZ, Z);
+                            break;
+                        }  
+                    }
+                    if (incommingC.Contains("13C")) {
+                        Z0   = 5.89309; 
+                        AoZ0 = 2.16951; 
+                        AoZ_semimajor = 3*0.000774407;
+                        Z_semimajor = 3*0.104414;
+
+                        b_AoZ_vs_Z = AoZ_vs_Z(Z, Z0, AoZ, AoZ0, AoZ_semimajor, Z_semimajor);
+                        if (b_AoZ_vs_Z == true){
+                            h_AoZvsZ_FRS_cut->Fill(AoZ, Z);
+                            break;
+                        }  
+                    }
+                    if (incommingC.Contains("14C")) { 
                         Z0   = 6.00078; 
                         AoZ0 = 2.34058; 
                         AoZ_semimajor = 3*0.00108077;
                         Z_semimajor = 3*0.108631; 
+
+                        b_AoZ_vs_Z = AoZ_vs_Z(Z, Z0, AoZ, AoZ0, AoZ_semimajor, Z_semimajor);
+                        if (b_AoZ_vs_Z == true){
+                            h_AoZvsZ_FRS_cut->Fill(AoZ, Z);
+                            break;
+                        }  
                     }
-                    else if (incommingC== "16C") { 
+                    if (incommingC.Contains("16C")) { 
                         Z0   = 5.94488; 
                         AoZ0 = 2.66887; 
                         AoZ_semimajor = 3*0.00166178;
                         Z_semimajor = 3*0.110169; 
+
+                        b_AoZ_vs_Z = AoZ_vs_Z(Z, Z0, AoZ, AoZ0, AoZ_semimajor, Z_semimajor);
+                        if (b_AoZ_vs_Z == true){
+                            h_AoZvsZ_FRS_cut->Fill(AoZ, Z);
+                            break;
+                        }                        
                     }
 
                     Z0_plot = Z0; 
                     AoZ0_plot = AoZ0; 
                     AoZ_semimajor_plot = AoZ_semimajor;
                     Z_semimajor_plot = Z_semimajor; 
-
-                    b_AoZ_vs_Z = AoZ_vs_Z(Z, Z0, AoZ, AoZ0, AoZ_semimajor, Z_semimajor);
-
-                    if (b_AoZ_vs_Z == true){
-                        h_AoZvsZ_FRS_cut->Fill(AoZ, Z);
-                    }
                 }
             }
             if (!FRS_CUT){  
@@ -1262,6 +1351,8 @@ void MDF_s118_OPTIMIZED(){
                         h_PoQ->Fill(t.PoQ_mdf);
                         h_PoQvsQ->Fill(t.PoQ_mdf, averageEloss);
 
+                        // cout << "MDF flightpath:" << t.PoQ_mdf << endl;
+
                         // Brho calculated values
                         h_Brho->Fill(FRSBrho, factor_b*t.PoQ_mdf);
                         h_Beta->Fill(FRSBeta, factor_b*t.PoQ_mdf);
@@ -1290,8 +1381,17 @@ void MDF_s118_OPTIMIZED(){
         if (incommingC== "10C") {
             fit = FitGaussian2DInRegion(h_AoZvsZ_FRS, 1.66, 1.68, 5.5, 6.5);                
         }
-        else if (incommingC== "12C") { 
+        else if (incommingC== "11C") {
+            fit = FitGaussian2DInRegion(h_AoZvsZ_FRS, 1.83, 1.842, 5.5, 6.5);                
+        }
+        else if (incommingC== "12Cp") { 
             fit = FitGaussian2DInRegion(h_AoZvsZ_FRS, 1.99, 2.01, 5.5, 6.5);
+        }
+        else if (incommingC== "12Cs") { 
+            fit = FitGaussian2DInRegion(h_AoZvsZ_FRS, 1.99, 2.01, 5.5, 6.5);
+        }
+        else if (incommingC== "13C") {
+            fit = FitGaussian2DInRegion(h_AoZvsZ_FRS, 2.165, 2.175, 5.5, 6.5);                
         }
         else if (incommingC== "14C") { 
             fit = FitGaussian2DInRegion(h_AoZvsZ_FRS, 2.334, 2.346, 5.5, 6.5);

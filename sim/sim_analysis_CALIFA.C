@@ -44,7 +44,7 @@ void sim_analysis_CALIFA(){
     // Load the root file 
 
     TChain* chain = new TChain("evt");   // ??? Not sure why is this needed
-    sprintf(fname, "./sim.root");
+    sprintf(fname, "quasi.root");
     //sprintf(fname, "./main0252_0001_unpacked_025_final.root");
     //sprintf(fname, "./sim.root");
 
