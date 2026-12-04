@@ -1,7 +1,10 @@
-
 // ROOT macro headers for file output and formatting
 #include <fstream>
 #include <iomanip>
+#include <TSystemDirectory.h>
+#include <TSystemFile.h>
+#include <TList.h>
+#include <TIterator.h>
 
 char histname[200];
 char histname_copy[200];
@@ -9,8 +12,6 @@ char fname[200];
 
 TH1F* plane_bar[4][44];
 TH1F* plane_bar_copy[4][44];
-
-TH1F* plane_bar_rec[4][44];
 
 int plane_npeaks[4][44];
 int plane_npeaks_copy[4][44];
@@ -24,8 +25,9 @@ int max_charge = 10;
 int n_few = 0;
 
 TH2F* bar_Eloss[4];
-TH2F* bar_Eloss_rec[4];
-TH2F* bar_Eloss_rec_quad[4];
+
+// List of directories
+vector<TString> fileList;
 
 double intercept[4][44];
 double slope[4][44];
@@ -34,6 +36,68 @@ double quad_c0[4][44];
 double quad_c1[4][44];
 double quad_c2[4][44];
 
+vector<int> plane_few;
+vector<int> bar_few;
+
+TH1F* plane_bar_end[4][44];
+TH2F* bar_Eloss_end[4];
+
+TH1F* plane_bar_end_rec[4][44];
+TH2F* bar_Eloss_end_rec[4];
+
+// ###########################################################################################################
+// Function to reset histograms and variables
+void ResetCalibrationState() {
+
+    for (int plane = 0; plane < 4; ++plane) {
+
+        delete bar_Eloss[plane];
+        bar_Eloss[plane] = nullptr;
+        delete bar_Eloss_end[plane];
+        bar_Eloss_end[plane] = nullptr;
+        delete bar_Eloss_end_rec[plane];
+        bar_Eloss_end_rec[plane] = nullptr;
+
+        for (int bar = 0; bar < 44; ++bar) {
+
+            delete plane_bar[plane][bar];
+            plane_bar[plane][bar] = nullptr;
+            delete plane_bar_copy[plane][bar];
+            plane_bar_copy[plane][bar] = nullptr;
+            delete plane_bar_end[plane][bar];
+            plane_bar_end[plane][bar] = nullptr;
+            delete plane_bar_end_rec[plane][bar];
+            plane_bar_end_rec[plane][bar] = nullptr;
+
+            delete[] plane_peak_positions[plane][bar];
+            plane_peak_positions[plane][bar] = nullptr;
+            delete[] plane_peak_positions_copy[plane][bar];
+            plane_peak_positions_copy[plane][bar] = nullptr;
+            delete[] plane_peak_positions_copy_integers[plane][bar];
+            plane_peak_positions_copy_integers[plane][bar] = nullptr;
+
+            plane_npeaks[plane][bar] = 0;
+            plane_npeaks_copy[plane][bar] = 0;
+            intercept[plane][bar] = 0.0;
+            slope[plane][bar] = 0.0;
+            quad_c0[plane][bar] = 0.0;
+            quad_c1[plane][bar] = 0.0;
+            quad_c2[plane][bar] = 0.0;
+        }
+    }
+
+    plane_few.clear();
+    bar_few.clear();
+    n_few = 0;
+    nbins_Q = 120;
+    max_charge = 10;
+    histname[0] = '\0';
+    histname_copy[0] = '\0';
+    fname[0] = '\0';
+}
+
+// ###########################################################################################################
+// Function to store the recalibration parameters 
 void WriteCalibrationMatrix(const char* fileName, double values[4][44]) {
     std::ofstream out(fileName);
     if (!out.is_open()) {
@@ -55,24 +119,20 @@ void WriteCalibrationMatrix(const char* fileName, double values[4][44]) {
     std::cout << "Wrote " << fileName << std::endl;
 }
 
-vector<int> plane_few;
-vector<int> bar_few;
 
-TH1F* plane_bar_end[4][44];
-TH2F* bar_Eloss_end[4];
+// ###########################################################################################################
+// Recalibration function
+void ToFD_crystal_calibration(const char* rootfile, const char* run_number) {
 
-TH1F* plane_bar_end_rec[4][44];
-TH2F* bar_Eloss_end_rec[4];
-
-
-// , char* run_number
-
-void ToFD_crystal_calibration(char* rootfile){
+    gROOT->SetBatch(kTRUE);  // Disable canvas display
+    
+    // Resets all variables
+    ResetCalibrationState();
 
     /////////////////////////////////////////////////////////////////////////////////////////
     // Load the root file 
     TChain* chain = new TChain("evt");
-    sprintf(fname, rootfile);
+    snprintf(fname, sizeof(fname), "%s", rootfile);
 
     chain->Reset();
     chain->Add(fname); 
@@ -83,7 +143,6 @@ void ToFD_crystal_calibration(char* rootfile){
     branchData->SetAddress(&header);    
 
 	TClonesArray*  hitTOFD = new TClonesArray("R3BTofdHitData",5);
-	R3BTofdHitData** hitTofd;
 	TBranch *branchHitTOFD = chain->GetBranch("TofdHit");
 	branchHitTOFD->SetAddress(&hitTOFD);
 	Long64_t TofdHitPerEvent = 0;  	
@@ -99,25 +158,19 @@ void ToFD_crystal_calibration(char* rootfile){
     bar_Eloss[2] = new TH2F("Eloss plane 3", "Eloss plane 3", 44, 0, 45, nbins_Q, 0, max_charge);
     bar_Eloss[3] = new TH2F("Eloss plane 4", "Eloss plane 4", 44, 0, 45, nbins_Q, 0, max_charge);
 
-    bar_Eloss_rec[0] = new TH2F("Eloss plane 1 recalibrated", "Eloss plane 1 recalibrated", 44, 0, 45, nbins_Q, 0, max_charge);
-    bar_Eloss_rec[1] = new TH2F("Eloss plane 2 recalibrated", "Eloss plane 2 recalibrated", 44, 0, 45, nbins_Q, 0, max_charge);
-    bar_Eloss_rec[2] = new TH2F("Eloss plane 3 recalibrated", "Eloss plane 3 recalibrated", 44, 0, 45, nbins_Q, 0, max_charge);
-    bar_Eloss_rec[3] = new TH2F("Eloss plane 4 recalibrated", "Eloss plane 4 recalibrated", 44, 0, 45, nbins_Q, 0, max_charge);
-
     for(int a=0; a<4; a++) {
+        bar_Eloss[a]->SetDirectory(nullptr);
         for(int b=0; b<44; b++) {
 
             sprintf(histname,"ToFD Plane: %i Bar: %i", a+1, b+1);
             plane_bar[a][b] = new TH1F(histname, histname, nbins_Q, 0, max_charge);
+            plane_bar[a][b]->SetDirectory(nullptr);
             plane_bar[a][b]->GetXaxis()->SetTitle("Q");
             plane_bar[a][b]->GetYaxis()->SetTitle("Counts"); 
         }
 
         bar_Eloss[a]->GetXaxis()->SetTitle("Bar ID");
         bar_Eloss[a]->GetYaxis()->SetTitle("Q"); 
-
-        bar_Eloss_rec[a]->GetXaxis()->SetTitle("Bar ID");
-        bar_Eloss_rec[a]->GetYaxis()->SetTitle("Q"); 
     }   
 
     /////////////////////////////////////////////////////////////////////////////////////////
@@ -131,17 +184,15 @@ void ToFD_crystal_calibration(char* rootfile){
 
         if( TofdHitPerEvent > 0 ){
 
-            hitTofd = new R3BTofdHitData*[TofdHitPerEvent];
-                
             for(int p = 0; p < TofdHitPerEvent; p++){
 
-                hitTofd[p] =(R3BTofdHitData*)hitTOFD->At(p);
+                R3BTofdHitData* hitTofd = (R3BTofdHitData*)hitTOFD->At(p);
                 
-                int TOFD_Id = hitTofd[p]->GetDetId();     
-                double Eloss = hitTofd[p]->GetEloss();
-                double TOFD_X = hitTofd[p]->GetX();
-                double TOFD_Y = hitTofd[p]->GetY();
-                int bar = hitTofd[p]->GetBarId();   
+                int TOFD_Id = hitTofd->GetDetId();
+                double Eloss = hitTofd->GetEloss();
+                double TOFD_X = hitTofd->GetX();
+                double TOFD_Y = hitTofd->GetY();
+                int bar = hitTofd->GetBarId();
 
                 if (Eloss >= 0.6 && Eloss < 6.7){
             
@@ -168,11 +219,11 @@ void ToFD_crystal_calibration(char* rootfile){
     for(int a=0; a<4; a++) {
         for(int b=0; b<44; b++) {
 
-            auto spectrum = new TSpectrum();
-            spectrum->Search(plane_bar[a][b]);
+            TSpectrum spectrum;
+            spectrum.Search(plane_bar[a][b]);
 
-            int npeaks = spectrum->GetNPeaks();
-            Double_t* xpos = spectrum->GetPositionX();
+            int npeaks = spectrum.GetNPeaks();
+            Double_t* xpos = spectrum.GetPositionX();
             sort(xpos, xpos + npeaks);
 
             plane_npeaks[a][b] = npeaks;
@@ -190,8 +241,8 @@ void ToFD_crystal_calibration(char* rootfile){
     // Finding peaks of convoluted  
 
     // Convolution function
-    auto ideal_spec = new TF1("f6", "[0]*exp(-0.5*((x-1)/0.26)^2) + [1]*exp(-0.5*((x-2)/0.26)^2) +  [2]*exp(-0.5*((x-3)/0.26)^2) +  [3]*exp(-0.5*((x-4)/0.26)^2) +  [4]*exp(-0.5*((x-5)/0.26)^2) +  [5]*exp(-0.5*((x-6)/0.26)^2)", 0, 7);
-    ideal_spec->SetParameters(0.5, 0.7, 1, 1, 0.8, 0.5); 
+    TF1 ideal_spec("f6", "[0]*exp(-0.5*((x-1)/0.26)^2) + [1]*exp(-0.5*((x-2)/0.26)^2) + [2]*exp(-0.5*((x-3)/0.26)^2) + [3]*exp(-0.5*((x-4)/0.26)^2) + [4]*exp(-0.5*((x-5)/0.26)^2) + [5]*exp(-0.5*((x-6)/0.26)^2)", 0, 7);
+    ideal_spec.SetParameters(0.5, 0.7, 1, 1, 0.8, 0.5);
 
     // Number of convolutions
     int n_conv = 0;
@@ -202,6 +253,7 @@ void ToFD_crystal_calibration(char* rootfile){
             // Creates a copy
             sprintf(histname_copy,"Copy of ToFD Plane: %i Bar: %i copy", a+1, b+1);
             plane_bar_copy[a][b] = new TH1F(histname_copy, histname_copy, nbins_Q, 0, max_charge);
+            plane_bar_copy[a][b]->SetDirectory(nullptr);
 
             // Copies all entries
             for (int bin = 1; bin <= plane_bar[a][b]->GetNbinsX(); ++bin) {
@@ -212,21 +264,24 @@ void ToFD_crystal_calibration(char* rootfile){
 
             // Convolutes the original histogram
             for (int i=0; i < n_conv; i++) {
-                plane_bar_copy[a][b]->Multiply(ideal_spec);
+                plane_bar_copy[a][b]->Multiply(&ideal_spec);
                 double max_bin = plane_bar_copy[a][b]->GetMaximum();
                 plane_bar_copy[a][b]->Scale(1.0 / max_bin);
             }
 
             // Peak finding
-            auto spectrum = new TSpectrum();
-            spectrum->Search(plane_bar_copy[a][b]);
+            TSpectrum spectrum;
+            spectrum.Search(plane_bar_copy[a][b]);
 
-            int npeaks = spectrum->GetNPeaks();
-            Double_t* xpos = spectrum->GetPositionX();
+            int npeaks = spectrum.GetNPeaks();
+            Double_t* xpos = spectrum.GetPositionX();
             sort(xpos, xpos + npeaks);
 
             plane_npeaks_copy[a][b] = npeaks;
-            plane_peak_positions_copy[a][b] = xpos;
+            plane_peak_positions_copy[a][b] = npeaks > 0 ? new Double_t[npeaks] : nullptr;
+            for (int i = 0; i < npeaks; ++i) {
+                plane_peak_positions_copy[a][b][i] = xpos[i];
+            }
         }
     }   
 
@@ -263,27 +318,7 @@ void ToFD_crystal_calibration(char* rootfile){
                     plane_peak_positions_copy_integers[a][b][i] = static_cast<Double_t>(std::round(plane_peak_positions_copy[a][b][i]));
                 }
 
-                // /////////////////////////////////////////////////////////////////////////////////////////
-                // // Prints of peaks of original, convoluted and ideal
-                // cout << "Plane " << a+1 << " bar " << b+1 << "," << " number of peaks scaled: " << plane_npeaks_copy[a][b] << " number of original peaks: " << plane_npeaks[a][b] << "\n";
-
-                // for (int i = 0; i < plane_npeaks[a][b]; ++i) {
-                //     cout << plane_peak_positions[a][b][i] << "  ";
-                // }
-                // cout << "\n";
-
-                // for (int i = 0; i < plane_npeaks_copy[a][b]; ++i) {
-                //     cout << plane_peak_positions_copy[a][b][i] << "  ";
-                // }
-                // cout << "\n";
-
-                // for (int i = 0; i < plane_npeaks_copy[a][b]; ++i) {
-                //     cout << plane_peak_positions_copy_integers[a][b][i] << "  ";
-                // }
-                // cout << "\n";
-                // cout << "\n";
-
-                /////////////////////////////////////////////////////////////////////////////////////////
+                 /////////////////////////////////////////////////////////////////////////////////////////
                 // Check if peaks are repeated or missassigned
 
                 int missasigned = 0;
@@ -313,7 +348,6 @@ void ToFD_crystal_calibration(char* rootfile){
                 }
 
                 /////////////////////////////////////////////////////////////////////////////////////////
-
                 if (missasigned == 0 && repeated == 0 && plane_npeaks_copy[a][b]>=3){
                     // Points to fit original peak position to 
                     TGraph graph(plane_npeaks[a][b], plane_peak_positions[a][b], plane_peak_positions_copy_integers[a][b]);
@@ -357,11 +391,11 @@ void ToFD_crystal_calibration(char* rootfile){
             double content = plane_bar[a][b]->GetBinContent(bin);
             plane_bar[a][b]->SetBinContent(bin, log(1 + content));
 
-            auto spectrum = new TSpectrum();
-            spectrum->Search(plane_bar[a][b]);
+            TSpectrum spectrum;
+            spectrum.Search(plane_bar[a][b]);
 
-            int npeaks = spectrum->GetNPeaks();
-            Double_t* xpos = spectrum->GetPositionX();
+            int npeaks = spectrum.GetNPeaks();
+            Double_t* xpos = spectrum.GetPositionX();
             sort(xpos, xpos + npeaks);
             npeaks_log = npeaks;
 
@@ -385,8 +419,10 @@ void ToFD_crystal_calibration(char* rootfile){
 
         //cout << "PEAKS AFTER LOG " << npeaks_log << " in  plane" << a+1 << " bar " << b+1 << endl;
 
+        if (plane_peak_positions_copy_integers[a][b]){
+            delete[] plane_peak_positions_copy_integers[a][b];
+        }
 
-        if (plane_peak_positions_copy_integers[a][b]) delete[] plane_peak_positions_copy_integers[a][b];
         plane_peak_positions_copy_integers[a][b] = new Double_t[plane_npeaks[a][b]];
 
         for (int i = 0; i < plane_npeaks[a][b]; ++i) {
@@ -423,145 +459,63 @@ void ToFD_crystal_calibration(char* rootfile){
         quad_c2[a][b] = fit2->GetParameter(2);        
     }
 
-    WriteCalibrationMatrix("quad_c0.txt", quad_c0);
-    WriteCalibrationMatrix("quad_c1.txt", quad_c1);
-    WriteCalibrationMatrix("quad_c2.txt", quad_c2);
-
-    /////////////////////////////////////////////////////////////////////////////////////////
-    // Recalibration 
-
-    for(int a=0; a<4; a++) {
-        for(int b=0; b<44; b++) {
-
-            sprintf(histname,"ToFD Plane recalibrated: %i Bar: %i", a+1, b+1);
-            plane_bar_rec[a][b] = new TH1F(histname, histname, nbins_Q, 0, max_charge);
-            plane_bar_rec[a][b]->GetXaxis()->SetTitle("Q");
-            plane_bar_rec[a][b]->GetYaxis()->SetTitle("Counts"); 
-
-            for (int bin = 1; bin <= plane_bar[a][b]->GetNbinsX(); ++bin) {
-                
-                double x_bin = plane_bar[a][b]->GetBinCenter(bin);
-                double x_new = quad_c0[a][b] + quad_c1[a][b]*x_bin + quad_c2[a][b]*x_bin*x_bin;
-                double content = plane_bar[a][b]->GetBinContent(bin);
-                plane_bar_rec[a][b]->Fill(x_new, content);
-                plane_bar_rec[a][b]->SetBinError(bin, 0.0);
-            }
-        }
-    } 
-
-    for (int plane = 0; plane <= 3; ++plane) {
-        for (int bar = 1; bar <= 44; ++bar) {
-            for (int qbin = 1; qbin <= nbins_Q; ++qbin) {
-
-                double content = bar_Eloss[plane]->GetBinContent(bar, qbin);
-                double Q = bar_Eloss[plane]->GetYaxis()->GetBinCenter(qbin);
-                int a = plane;
-                int b = bar - 1;
-                double Q_new = quad_c0[a][b] + quad_c1[a][b]*Q + quad_c2[a][b]*Q*Q;
-
-                if (quad_c0[a][b] != 0 && quad_c1[a][b] != 0 && quad_c2[a][b] != 0){
-                    bar_Eloss_rec[plane]->Fill(bar, Q_new, content);
-                } 
-            }
-        }
-    }
-
     /////////////////////////////////////////////////////////////////////////////////////////
 
-    int cry_1 = 0;
-    int cry_2 = 0;
+    // Saving the parameters
+    TString runFolder = run_number;
+    gSystem->mkdir(runFolder, kTRUE);
 
-    // 1 - 42 
-    TCanvas* c_npeaksone = new TCanvas();
-    c_npeaksone->cd(1);
-    plane_bar[cry_1][cry_2]->Draw("");
-
-    TCanvas* c_npeaksone_copy = new TCanvas();
-    c_npeaksone_copy->cd(1);
-    plane_bar_copy[cry_1][cry_2]->Draw("");
-
-    TCanvas* c_npeaksone_copy_rec = new TCanvas();
-    c_npeaksone_copy_rec->cd(1);
-    plane_bar_rec[cry_1][cry_2]->Draw("");
-
-
-    // Original histograms
-    TCanvas* c_bar_Eloss0 = new TCanvas();
-    c_bar_Eloss0->cd(1);
-    gPad->SetLogz();
-    bar_Eloss[0]->Draw("colz");
-
-    TCanvas* c_bar_Eloss1 = new TCanvas();
-    c_bar_Eloss1->cd(1);
-    gPad->SetLogz();
-    bar_Eloss[1]->Draw("colz");
-
-    TCanvas* c_bar_Eloss2 = new TCanvas();
-    c_bar_Eloss2->cd(1);
-    gPad->SetLogz();
-    bar_Eloss[2]->Draw("colz");
-
-    TCanvas* c_bar_Eloss3 = new TCanvas();
-    c_bar_Eloss3->cd(1);
-    gPad->SetLogz();
-    bar_Eloss[3]->Draw("colz");
-
-
-    // Recalibrated histograms
-    TCanvas* c_bar_Eloss_rec0 = new TCanvas();
-    c_bar_Eloss_rec0->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_rec[0]->Draw("colz");
-
-    TCanvas* c_bar_Eloss_rec1 = new TCanvas();
-    c_bar_Eloss_rec1->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_rec[1]->Draw("colz");
-
-    TCanvas* c_bar_Eloss_rec2 = new TCanvas();
-    c_bar_Eloss_rec2->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_rec[2]->Draw("colz");
-
-    TCanvas* c_bar_Eloss_rec3 = new TCanvas();
-    c_bar_Eloss_rec3->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_rec[3]->Draw("colz");
+    TString paramDir = TString(run_number) + "/";
+    WriteCalibrationMatrix((paramDir + "quad_c0.txt").Data(), quad_c0);
+    WriteCalibrationMatrix((paramDir + "quad_c1.txt").Data(), quad_c1);
+    WriteCalibrationMatrix((paramDir + "quad_c2.txt").Data(), quad_c2);
 
     /////////////////////////////////////////////////////////////////////////////////////////
     // Setting titles 
 
     nbins_Q = 2000;
 
-    bar_Eloss_end[0] = new TH2F("Eloss plane 1 not calibrated", "Eloss plane 1 not calibrated", 44, 0, 45, nbins_Q, 0, max_charge);
-    bar_Eloss_end[1] = new TH2F("Eloss plane 2 not calibrated", "Eloss plane 2 not calibrated", 44, 0, 45, nbins_Q, 0, max_charge);
-    bar_Eloss_end[2] = new TH2F("Eloss plane 3 not calibrated", "Eloss plane 3 not calibrated", 44, 0, 45, nbins_Q, 0, max_charge);
-    bar_Eloss_end[3] = new TH2F("Eloss plane 4 not calibrated", "Eloss plane 4 not calibrated", 44, 0, 45, nbins_Q, 0, max_charge);
-
     for(int a=0; a<4; a++) {
         for(int b=0; b<44; b++) {
+
             // Use unique histogram names for each instance
+
             sprintf(histname,"ToFD Plane not calibrated : %i Bar: %i [end]", a+1, b+1);
             if (plane_bar_end[a][b]) delete plane_bar_end[a][b];
             plane_bar_end[a][b] = new TH1F(histname, histname, nbins_Q, 0, max_charge);
+            plane_bar_end[a][b]->SetDirectory(nullptr);
             plane_bar_end[a][b]->GetXaxis()->SetTitle("Q");
             plane_bar_end[a][b]->GetYaxis()->SetTitle("Counts");
 
             sprintf(histname,"ToFD Plane recalibrated : %i Bar: %i [end]", a+1, b+1);
             if (plane_bar_end_rec[a][b]) delete plane_bar_end_rec[a][b];
             plane_bar_end_rec[a][b] = new TH1F(histname, histname, nbins_Q, 0, max_charge);
+            plane_bar_end_rec[a][b]->SetDirectory(nullptr);
             plane_bar_end_rec[a][b]->GetXaxis()->SetTitle("Q");
             plane_bar_end_rec[a][b]->GetYaxis()->SetTitle("Counts");
         }
+
         char eloss_name[100];
+
         sprintf(eloss_name,"Eloss plane %d not calibrated ",a+1);
-        if (bar_Eloss_end[a]) delete bar_Eloss_end[a];
+
+        if (bar_Eloss_end[a]){
+            delete bar_Eloss_end[a];
+        }
+
         bar_Eloss_end[a] = new TH2F(eloss_name, eloss_name, 44, 0, 45, nbins_Q, 0, max_charge);
+        bar_Eloss_end[a]->SetDirectory(nullptr);
         bar_Eloss_end[a]->GetXaxis()->SetTitle("Bar ID");
         bar_Eloss_end[a]->GetYaxis()->SetTitle("Q");
+
         sprintf(eloss_name,"Eloss plane %d recalibrated ",a+1);
-        if (bar_Eloss_end_rec[a]) delete bar_Eloss_end_rec[a];
+
+        if (bar_Eloss_end_rec[a]){
+            delete bar_Eloss_end_rec[a];
+        }
+
         bar_Eloss_end_rec[a] = new TH2F(eloss_name, eloss_name, 44, 0, 45, nbins_Q, 0, max_charge);
+        bar_Eloss_end_rec[a]->SetDirectory(nullptr);
         bar_Eloss_end_rec[a]->GetXaxis()->SetTitle("Bar ID");
         bar_Eloss_end_rec[a]->GetYaxis()->SetTitle("Q");
     }
@@ -575,14 +529,15 @@ void ToFD_crystal_calibration(char* rootfile){
         TofdHitPerEvent = hitTOFD->GetEntriesFast();
 
         if( TofdHitPerEvent > 0 ){
-            hitTofd = new R3BTofdHitData*[TofdHitPerEvent];
+
             for(int p = 0; p < TofdHitPerEvent; p++){
-                hitTofd[p] =(R3BTofdHitData*)hitTOFD->At(p);
-                int TOFD_Id = hitTofd[p]->GetDetId();     
-                double Eloss = hitTofd[p]->GetEloss();
-                double TOFD_X = hitTofd[p]->GetX();
-                double TOFD_Y = hitTofd[p]->GetY();
-                int bar = hitTofd[p]->GetBarId();   
+
+                R3BTofdHitData* hitTofd = (R3BTofdHitData*)hitTOFD->At(p);
+                int TOFD_Id = hitTofd->GetDetId();
+                double Eloss = hitTofd->GetEloss();
+                double TOFD_X = hitTofd->GetX();
+                double TOFD_Y = hitTofd->GetY();
+                int bar = hitTofd->GetBarId();
 
                 plane_bar_end[TOFD_Id-1][bar-1]->Fill(Eloss); 
 
@@ -603,16 +558,18 @@ void ToFD_crystal_calibration(char* rootfile){
 
     /////////////////////////////////////////////////////////////////////////////////////////
     // Recalibration 
-
     for(int a=0; a<4; a++) {
         for(int b=0; b<44; b++) {
             if (plane_bar_end[a][b] && plane_bar_end_rec[a][b]) {
                 for (int bin = 1; bin <= plane_bar_end[a][b]->GetNbinsX(); ++bin) {
+
                     double x_bin = plane_bar_end[a][b]->GetBinCenter(bin);
                     double x_new = quad_c0[a][b] + quad_c1[a][b]*x_bin + quad_c2[a][b]*x_bin*x_bin;
                     double content = plane_bar_end[a][b]->GetBinContent(bin);
+
                     plane_bar_end_rec[a][b]->Fill(x_new, content);
                     plane_bar_end_rec[a][b]->SetBinError(bin, 0.0);
+
                 }
             }
         }
@@ -635,86 +592,120 @@ void ToFD_crystal_calibration(char* rootfile){
         }
     }
 
+    /////////////////////////////////////////////////////////////////////////////////////////
     // Original histograms
-    TCanvas* c_bar_Eloss0_end = new TCanvas();
-    c_bar_Eloss0_end->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_end[0]->Draw("colz");
+    // TCanvas* c_bar_Eloss0_end = new TCanvas();
+    // c_bar_Eloss0_end->cd(1);
+    // gPad->SetLogz();
+    // bar_Eloss_end[0]->Draw("colz");
 
-    TCanvas* c_bar_Eloss1_end = new TCanvas();
-    c_bar_Eloss1_end->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_end[1]->Draw("colz");
+    // TCanvas* c_bar_Eloss1_end = new TCanvas();
+    // c_bar_Eloss1_end->cd(1);
+    // gPad->SetLogz();
+    // bar_Eloss_end[1]->Draw("colz");
 
-    TCanvas* c_bar_Eloss2_end = new TCanvas();
-    c_bar_Eloss2_end->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_end[2]->Draw("colz");
+    // TCanvas* c_bar_Eloss2_end = new TCanvas();
+    // c_bar_Eloss2_end->cd(1);
+    // gPad->SetLogz();
+    // bar_Eloss_end[2]->Draw("colz");
 
-    TCanvas* c_bar_Eloss3_end = new TCanvas();
-    c_bar_Eloss3_end->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_end[3]->Draw("colz");
+    // TCanvas* c_bar_Eloss3_end = new TCanvas();
+    // c_bar_Eloss3_end->cd(1);
+    // gPad->SetLogz();
+    // bar_Eloss_end[3]->Draw("colz");
 
 
-    // Recalibrated again histograms
-    TCanvas* c_bar_Eloss_rec0_end = new TCanvas();
-    c_bar_Eloss_rec0_end->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_end_rec[0]->Draw("colz");
+    // // Recalibrated again histograms
+    // TCanvas* c_bar_Eloss_rec0_end = new TCanvas();
+    // c_bar_Eloss_rec0_end->cd(1);
+    // gPad->SetLogz();
+    // bar_Eloss_end_rec[0]->Draw("colz");
 
-    TCanvas* c_bar_Eloss_rec1_end = new TCanvas();
-    c_bar_Eloss_rec1_end->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_end_rec[1]->Draw("colz");
+    // TCanvas* c_bar_Eloss_rec1_end = new TCanvas();
+    // c_bar_Eloss_rec1_end->cd(1);
+    // gPad->SetLogz();
+    // bar_Eloss_end_rec[1]->Draw("colz");
 
-    TCanvas* c_bar_Eloss_rec2_end = new TCanvas();
-    c_bar_Eloss_rec2_end->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_end_rec[2]->Draw("colz");
+    // TCanvas* c_bar_Eloss_rec2_end = new TCanvas();
+    // c_bar_Eloss_rec2_end->cd(1);
+    // gPad->SetLogz();
+    // bar_Eloss_end_rec[2]->Draw("colz");
 
-    TCanvas* c_bar_Eloss_rec3_end = new TCanvas();
-    c_bar_Eloss_rec3_end->cd(1);
-    gPad->SetLogz();
-    bar_Eloss_end_rec[3]->Draw("colz");
+    // TCanvas* c_bar_Eloss_rec3_end = new TCanvas();
+    // c_bar_Eloss_rec3_end->cd(1);
+    // gPad->SetLogz();
+    // bar_Eloss_end_rec[3]->Draw("colz");
 
     TH1D* projY = bar_Eloss_end[0]->ProjectionY();
     TH1D* projY_rec = bar_Eloss_end_rec[0]->ProjectionY();
-    TCanvas* c_projY_compare = new TCanvas();
-    c_projY_compare->cd(1);
+    projY->SetDirectory(nullptr);
+    projY_rec->SetDirectory(nullptr);
+    // TCanvas* c_projY_compare = new TCanvas();
+    // c_projY_compare->cd(1);
     projY->SetLineColor(kBlue);
     projY->SetLineWidth(2);
-    projY->Draw();
+    // projY->Draw();
     projY_rec->SetLineColor(kRed);
     projY_rec->SetLineWidth(2);
-    // Remove error bars for the recalibrated histogram
+
+    // // Remove error bars for the recalibrated histogram
     projY_rec->SetMarkerSize(0);
     projY_rec->SetFillStyle(0);
-    projY_rec->Draw("HIST SAME");
-    auto legend = new TLegend(0.7,0.7,0.9,0.9);
-    legend->AddEntry(projY,"Not calibrated","l");
-    legend->AddEntry(projY_rec,"Recalibrated","l");
-    legend->Draw();
+    // projY_rec->Draw("HIST SAME");
+    TLegend legend(0.7,0.7,0.9,0.9);
+    legend.AddEntry(projY,"Not calibrated","l");
+    legend.AddEntry(projY_rec,"Recalibrated","l");
+    // legend->Draw();
 
 
+    // Create rootfile 
+    TString outputName = runFolder + "/" + runFolder + "_ToFD_histograms.root";
+    TFile outputFile(outputName.Data(), "UPDATE");
 
+    // Create folder to store parameters and root file
+    TDirectory* runDir = outputFile.GetDirectory(run_number);
+    if (!runDir) {
+        runDir = outputFile.mkdir(run_number);
+    }
+    runDir->cd();
 
+    bar_Eloss_end[0]->Write("", TObject::kOverwrite);
+    bar_Eloss_end[1]->Write("", TObject::kOverwrite);
+    bar_Eloss_end[2]->Write("", TObject::kOverwrite);
+    bar_Eloss_end[3]->Write("", TObject::kOverwrite);
+    bar_Eloss_end_rec[0]->Write("", TObject::kOverwrite);
+    bar_Eloss_end_rec[1]->Write("", TObject::kOverwrite);
+    bar_Eloss_end_rec[2]->Write("", TObject::kOverwrite);
+    bar_Eloss_end_rec[3]->Write("", TObject::kOverwrite);
+    projY->Write("", TObject::kOverwrite);
+    projY_rec->Write("", TObject::kOverwrite);
 
+    outputFile.Close();
+    delete projY;
+    delete projY_rec;
+
+    chain->ResetBranchAddresses();
+    delete hitTOFD;
+    delete header;
+    delete chain;
 }
 
-
-
-
-
-
-
-
-
-
-
-
+// ###########################################################################################################
+// Function to write parameters run by run
 void ToFD_crystal_calibration_all(){
 
+    for (int i = 126; i<=327; i++){
+
+        TString runNumber = "0"+TString::Format("%d", i);
+        TString path = "../MDF/main" + runNumber + "_0001_unpacked_los.root";
+
+        TFile* file = TFile::Open(path);
+        if (file == NULL || file->IsZombie()) {
+            continue;
+        }
     
-    ToFD_crystal_calibration("main0252_0001_unpacked_califa_ToFD_LOS.root");
+        cout << "File being analyzed: " << path << "   " << runNumber << endl;
+        ToFD_crystal_calibration(path.Data(), runNumber.Data());
+    }
+
 }

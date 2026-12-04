@@ -69,6 +69,8 @@ bool ExtractData(Data &d, R3BTPropagator* fPropagator)
     TVector3 mom_track[4];
     Double_t length[4];
     Double_t tof[4];
+    Double_t beta_plane;
+
     int i =0;
 
     particle = new R3BTrackingParticle(BEAM_Z,
@@ -81,8 +83,8 @@ bool ExtractData(Data &d, R3BTPropagator* fPropagator)
                 d.primary.GetBeta(),
                 d.primary.GetMass());
 
-    //Assuming 3 detectors where the trajectories are measured
-    for(i=0; i<3; i++)
+    //Assuming 4 detectors where the trajectories are measured
+    for(i=0; i<4; i++)
     {
         //Calculate x, and z to define the detector plane
         switch(i)
@@ -102,16 +104,16 @@ bool ExtractData(Data &d, R3BTPropagator* fPropagator)
                 x2 = x1 + 10 * TMath::Sin(Angle_det);
                 break;
 
-            case 2: // Fib31 & Fib33 (X) 
-                det_to_TP = fi_33_to_TP + gRandom->Uniform(-10., 10.);            // Convention to project Fib31 to the x-positions of Fib33 
+            case 2: // Fib30 
+                det_to_TP = fi_30_to_TP + gRandom->Uniform(-10., 10.);             
                 z1 = Target_to_TP + det_to_TP * TMath::Cos(Angle);
                 x1 = 0. - (det_to_TP * TMath::Sin(Angle));
                 z2 = z1 + 10 * TMath::Cos(Angle_det);
                 x2 = x1 + 10 * TMath::Sin(Angle_det);
-                break;    
+                break;  
 
-            case 3: // Fib30 
-                det_to_TP = fi_30_to_TP + gRandom->Uniform(-10., 10.);             
+            case 3: // Fib31 & Fib33 (X) 
+                det_to_TP = fi_33_to_TP + gRandom->Uniform(-10., 10.);            // Convention to project Fib31 to the x-positions of Fib33 
                 z1 = Target_to_TP + det_to_TP * TMath::Cos(Angle);
                 x1 = 0. - (det_to_TP * TMath::Sin(Angle));
                 z2 = z1 + 10 * TMath::Cos(Angle_det);
@@ -120,35 +122,28 @@ bool ExtractData(Data &d, R3BTPropagator* fPropagator)
         }
 
         double tof_value = 0;
-        v1.SetXYZ(x1,0,z1); //central det point 
-        v2.SetXYZ(x1,Ymax,z1);//vertical det point above central
-        v3.SetXYZ(x2,0,z2);//3rd point to define the plane
 
-        //if(i == 2){
+        // Sets three points to determine the plane of a detector
+        v1.SetXYZ(x1,0,z1);            // central det point 
+        v2.SetXYZ(x1,Ymax,z1);         // vertical det point above central
+        v3.SetXYZ(x2,0,z2);            // 3rd point to define the plane
+
         if(!fPropagator->PropagateToPlaneRK_eloss(particle,v1,v2,v3,tof_value,0.1,true)) 
          {
              cout << "\n\t-- WARNING! --> Failed propagation...";
              return false;
          }
 
-        /*}
-        else{
-         if(!fPropagator->PropagateToPlaneRK_eloss(particle,v1,v2,v3,tof_value,0.05,false)) 
-         {
-             cout << "\n\t-- WARNING! --> Failed propagation...";
-             return false;
-         }
-        }*/
-   
+        // Get physical parameters
         points[i] = particle->GetPosition();
         length[i] = particle->GetLength();
         mom_track[i] = particle->GetMomentum();
+        beta_plane = particle->GetBeta();
 
         d.propagatedMomenta[i] = mom_track[i];
         tof[i] = tof_value;
         
-        if(isnan(points[i].X()) || isnan(points[i].Z()) || isnan(points[i].Y()))
-        {
+        if(isnan(points[i].X()) || isnan(points[i].Z()) || isnan(points[i].Y())){
             cout << "\n\t-- WARNING! --> Propagated NaN values!";
             return false;
         }
@@ -156,55 +151,25 @@ bool ExtractData(Data &d, R3BTPropagator* fPropagator)
 
     i=0;
 
+    // Stores all 11 variables in the object edata
     d.edata[i]   =  points[0].X();  // MWPC1
     d.edata[++i] =  points[0].Z(); 
 
     d.edata[++i] =  points[1].X();  // FIB32
     d.edata[++i] =  points[1].Z();
     
-    d.edata[++i] =  points[2].X();  // FIB31&33
+    d.edata[++i] =  points[2].Y();  // FIB30 --> gets Y position
     d.edata[++i] =  points[2].Z();
 
-    d.edata[++i] =  points[3].Y();  // FIB30 --> gets Y position
+    d.edata[++i] =  points[3].X();  // FIB31&33
     d.edata[++i] =  points[3].Z();
 
-    d.edata[++i] = (points[2].X() - points[1].X()) / (points[2].Z() - points[1].Z());
+    d.edata[++i] = (points[3].X() - points[1].X()) / (points[3].Z() - points[1].Z());
 
+    d.edata[++i] = beta_plane;
 
-    // d.edata[++i] =  points[3].Y();    
-    /*d.edata[i] =  points[1].X();
-    d.edata[++i] =  points[1].Y();
-    d.edata[++i] =  points[1].Z();
-    d.edata[++i] =  (points[1].X() - points[0].X())/(points[1].Z() - points[0].Z());
-    
-            
-    d.edata[++i] =  points[4].X(); 
-    d.edata[++i] =  points[4].Z();
-    d.edata[++i] =  (points[4].X() - points[3].X())/(points[4].Z() - points[3].Z());  
-
-    d.edata[++i] =  points[5].Y();
-    d.edata[++i] =  points[5].Z();*/
-
-    //MDF_params_poq_9pars80Terms180.txt
-   /* d.edata[i]   =  points[1].X(); 
-    d.edata[++i] =  points[1].Y();
-    d.edata[++i] =  points[1].Z();
-    
-    d.edata[++i] =  (points[1].X() - points[0].X())/(points[1].Z() - points[0].Z());
-    
-    d.edata[++i] =  points[4].X(); 
-    d.edata[++i] =  points[4].Z();
-    d.edata[++i] =  (points[4].X() - points[3].X())/(points[4].Z() - points[3].Z());  
-
-    d.edata[++i] =  points[5].Y();
-    d.edata[++i] =  points[5].Z();   */
-
-    //d.edata[++i] = (points[4].X() - points[2].X())/(points[4].Z() - points[2].Z());
-    //d.edata[++i] = (points[3].Y() - points[0].Y())/(points[3].Z() - points[0].Z());
-    //d.edata[++i] =  points[3].Z();
-
-    Double_t FlightPath = length[3] - length[1];
-    //cout <<  "\n\nFlight Path: " << FlightPath << endl;
+    // Caluclates the flightpath
+    Double_t FlightPath = length[3] - length[0];    // Distance between the MWPC and FIB33&31 plane
 
     for(i=0; i<nVars; ++i)
     {
@@ -215,6 +180,7 @@ bool ExtractData(Data &d, R3BTPropagator* fPropagator)
         }
     }
 
+    // Selects what to train for
     switch(FIT_VALUE)
     {
         case 0 ://PoQ
@@ -332,7 +298,6 @@ void Save_MDF_params(TMultiDimFit* mdf, const char * filename)
     }
     outfile.close();
     return;
-
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -384,6 +349,7 @@ void run_MDF(Bool_t use_PCA, R3BTPropagator * fPropagator)
 
     struct DetectorPosition{
         Double_t x;
+        Double_t y;
         Double_t z;
     };
 
@@ -401,6 +367,7 @@ void run_MDF(Bool_t use_PCA, R3BTPropagator * fPropagator)
     DetectorPosition fib3133{};
     DetectorMomentum mwpc1Momentum{};
     DetectorMomentum fib32Momentum{};
+    DetectorMomentum fib30Momentum{};
     DetectorMomentum fib3133Momentum{};
     Double_t fitValue = 0.;
 
@@ -423,12 +390,6 @@ void run_MDF(Bool_t use_PCA, R3BTPropagator * fPropagator)
     TH1F * h_residual;
     TH1F * h_track;
     
-    // TH1F * Y_Foot2 = new TH1F("Y_Foot2","Y_Foot2",1000,-10,-10);
-    // TH1F * Z_Foot2 = new TH1F("Z_Foot2","Z_Foot2",1000,-10,-10);
-    // TH1F * X_Foot1 = new TH1F("X_Foot1","X_Foot1",1000,-10,-10);
-    // TH1F * Z_Foot1 = new TH1F("Z_Foot1","Z_Foot1",1000,-10,-10);
-    // TH1F * X_Fiber = new TH1F("X_Fiber","X_Fiber",1000,-10,-10);
-    // TH1F * Z_Fiber = new TH1F("Z_Fiber","Z_Fiber",1000,-10,-10);
     TH1F * TY1 = new TH1F("TY1","TY1",1000,-10,-10);
     TH2F * TX1 = new TH2F("TX1","TX1",1000,-10,-10,1000,-10,-10);
 
@@ -562,10 +523,10 @@ void run_MDF(Bool_t use_PCA, R3BTPropagator * fPropagator)
         mwpc1.z = data.edata[1];
         fib32.x = data.edata[2];
         fib32.z = data.edata[3];
-        fib3133.x = data.edata[4];
-        fib3133.z = data.edata[5];
-        fib30.y = data.edata[6];
-        fib30.z = data.edata[7];
+        fib30.y = data.edata[4];
+        fib30.z = data.edata[5];
+        fib3133.x = data.edata[6];
+        fib3133.z = data.edata[7];
 
         mwpc1Momentum.px = data.propagatedMomenta[0].X();
         mwpc1Momentum.py = data.propagatedMomenta[0].Y();
@@ -573,12 +534,12 @@ void run_MDF(Bool_t use_PCA, R3BTPropagator * fPropagator)
         fib32Momentum.px = data.propagatedMomenta[1].X();
         fib32Momentum.py = data.propagatedMomenta[1].Y();
         fib32Momentum.pz = data.propagatedMomenta[1].Z();
-        fib3133Momentum.px = data.propagatedMomenta[2].X();
-        fib3133Momentum.py = data.propagatedMomenta[2].Y();
-        fib3133Momentum.pz = data.propagatedMomenta[2].Z();
-        fib30Momentum.px = data.propagatedMomenta[3].X();
-        fib30Momentum.py = data.propagatedMomenta[3].Y();
-        fib30Momentum.pz = data.propagatedMomenta[3].Z();
+        fib30Momentum.px = data.propagatedMomenta[2].X();
+        fib30Momentum.py = data.propagatedMomenta[2].Y();
+        fib30Momentum.pz = data.propagatedMomenta[2].Z();
+        fib3133Momentum.px = data.propagatedMomenta[3].X();
+        fib3133Momentum.py = data.propagatedMomenta[3].Y();
+        fib3133Momentum.pz = data.propagatedMomenta[3].Z();
 
         fitValue = data.value;
 
@@ -710,31 +671,17 @@ void run_MDF(Bool_t use_PCA, R3BTPropagator * fPropagator)
         h_residual_vs_track->Fill(data.value, data.value-track_value);
         h_track->Fill(data.value);
         
-        //Fill MDF input data
-        // Y_Foot2->Fill(data.edata[0]);
-        // Z_Foot2->Fill(data.edata[1]);
-        // X_Foot1->Fill(data.edata[2]);
-        // Z_Foot1->Fill(data.edata[3]);
-        // X_Fiber->Fill(data.edata[4]);
-        // Z_Fiber->Fill(data.edata[5]);
 
         TY1->Fill(data.edata[6]);
         TX1->Fill(data.edata[3],data.edata[6]);
         
         MWPC1_xz->Fill(data.edata[1], data.edata[0]);
-        Fib32_xz->Fill(data.edata[5], data.edata[4]);
+        Fib32_xz->Fill(data.edata[3], data.edata[2]);
         Fib3133_xz->Fill(data.edata[7], data.edata[6]);
 
     }
 
-    // Y_Foot2->Write();
-    // Z_Foot2->Write();
-    // X_Foot1->Write();
-    // Z_Foot1->Write();
-    // X_Fiber->Write();
-    // Z_Fiber->Write();
-
-     TY1->Write();
+    TY1->Write();
     TX1->Write();
 
     detectorTree->Write();
