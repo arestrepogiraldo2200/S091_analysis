@@ -18,7 +18,7 @@ TString MDF_PoQ_file = "./MDF_params.txt";
 // TString MDF_PoQ_file = "./MDF_params_path.txt";
 // TString MDF_PoQ_file = "./MDF_PoQ_1456A_20240221.txt";
 
-const TString isotopeTag = "10C_test_new";
+const TString isotopeTag = "10C_recalibrated";
 const TString incommingC = "10C";
 const TString incommingCcurrent = "10C";
 
@@ -171,6 +171,7 @@ double averageMWPC1(std::string filename){
     Long64_t nMWPC1Entries = 0;
 
     for (Long64_t e = 0; e < nevent; ++e) {
+
         hitMWPC1->Clear();
         hitLOS->Clear();
         hitFI31->Clear();
@@ -482,31 +483,55 @@ void MDF_s118_OPTIMIZED_RECALIBRATED(){
     h_ToF = new TH1D("Time of flight ToFD","Time of flight ToFD", 1000, 0, 1000);
     h_ToF->GetXaxis()->SetTitle("ToF (ns)");
 
+    /////////////////////////////////////////////////////////////////////////////////////////
+    // Loads the recalibration parameters
 
+    if (incommingC.Contains("10C")) {
+        LoadCalibrationMatrix("../ToFDcalibration/0300/quad_c0.txt", recalib_tofd_c0);
+        LoadCalibrationMatrix("../ToFDcalibration/0300/quad_c1.txt", recalib_tofd_c1);
+        LoadCalibrationMatrix("../ToFDcalibration/0300/quad_c2.txt", recalib_tofd_c2);
+    }
+    if (incommingC.Contains("11C")) {
+        LoadCalibrationMatrix("../ToFDcalibration/0321/quad_c0.txt", recalib_tofd_c0);
+        LoadCalibrationMatrix("../ToFDcalibration/0321/quad_c1.txt", recalib_tofd_c1);
+        LoadCalibrationMatrix("../ToFDcalibration/0321/quad_c2.txt", recalib_tofd_c2);
+    }
+    if (incommingC.Contains("12Cp")) { 
+        LoadCalibrationMatrix("../ToFDcalibration/180/quad_c0.txt", recalib_tofd_c0);
+        LoadCalibrationMatrix("../ToFDcalibration/180/quad_c1.txt", recalib_tofd_c1);
+        LoadCalibrationMatrix("../ToFDcalibration/180/quad_c2.txt", recalib_tofd_c2);         
+    }
+    if (incommingC.Contains("12Cs")) { 
+        LoadCalibrationMatrix("../ToFDcalibration/0280/quad_c0.txt", recalib_tofd_c0);
+        LoadCalibrationMatrix("../ToFDcalibration/0280/quad_c1.txt", recalib_tofd_c1);
+        LoadCalibrationMatrix("../ToFDcalibration/0280/quad_c2.txt", recalib_tofd_c2);        
+    }
+    if (incommingC.Contains("12C")) { 
+        LoadCalibrationMatrix("../ToFDcalibration/0327/quad_c0.txt", recalib_tofd_c0);
+        LoadCalibrationMatrix("../ToFDcalibration/0327/quad_c1.txt", recalib_tofd_c1);
+        LoadCalibrationMatrix("../ToFDcalibration/0327/quad_c2.txt", recalib_tofd_c2);         
+    }
+    if (incommingC.Contains("13C")) {
+        LoadCalibrationMatrix("../ToFDcalibration/0324/quad_c0.txt", recalib_tofd_c0);
+        LoadCalibrationMatrix("../ToFDcalibration/0324/quad_c1.txt", recalib_tofd_c1);
+        LoadCalibrationMatrix("../ToFDcalibration/0324/quad_c2.txt", recalib_tofd_c2);        
+    }
+    if (incommingC.Contains("14C")) { 
+        LoadCalibrationMatrix("../ToFDcalibration/0260/quad_c0.txt", recalib_tofd_c0);
+        LoadCalibrationMatrix("../ToFDcalibration/0260/quad_c1.txt", recalib_tofd_c1);
+        LoadCalibrationMatrix("../ToFDcalibration/0260/quad_c2.txt", recalib_tofd_c2);        
+    }
+    if (incommingC.Contains("16C")) { 
+        LoadCalibrationMatrix("./ToFDcalibration/0240/quad_c0.txt", recalib_tofd_c0);
+        LoadCalibrationMatrix("./ToFDcalibration/0240/quad_c1.txt", recalib_tofd_c1);
+        LoadCalibrationMatrix("./ToFDcalibration/0240/quad_c2.txt", recalib_tofd_c2);                               
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (incommingC.Contains("DEFAULT")) { 
+        LoadCalibrationMatrix("./quad_c0.txt", recalib_tofd_c0);
+        LoadCalibrationMatrix("./quad_c1.txt", recalib_tofd_c1);
+        LoadCalibrationMatrix("./quad_c2.txt", recalib_tofd_c2);                               
+    }
 
     // ToFD planes charges control
     int max_charge = 8;
@@ -529,11 +554,6 @@ void MDF_s118_OPTIMIZED_RECALIBRATED(){
         bar_Eloss_rec[a]->GetXaxis()->SetTitle("Bar ID");
         bar_Eloss_rec[a]->GetYaxis()->SetTitle("Q"); 
     }   
-
-    // TOFD recalibration
-    LoadCalibrationMatrix("./recalib_tofd_c0.txt", recalib_tofd_c0);
-    LoadCalibrationMatrix("./recalib_tofd_c1.txt", recalib_tofd_c1);
-    LoadCalibrationMatrix("./recalib_tofd_c2.txt", recalib_tofd_c2);
 
     /////////////////////////////////////////////////////////////////////////////////////////
     // Load the root file 
@@ -560,7 +580,7 @@ void MDF_s118_OPTIMIZED_RECALIBRATED(){
     // sprintf(fname1,"./main0325_0001_unpacked_los.root");        // 14C
     // sprintf(fname1,"./merged_MDF_runs_new.root");               // All MDF carbons
 
-    // 12C secondary
+    // // 12C secondary
     // sprintf(fname1,"./main0274_0001_unpacked_los.root");
     // sprintf(fname2,"./main0275_0001_unpacked_los.root");
     // sprintf(fname3,"./main0276_0001_unpacked_los.root");
@@ -601,32 +621,32 @@ void MDF_s118_OPTIMIZED_RECALIBRATED(){
 
     // 10C beam
     sprintf(fname1,"./main0197_0001_unpacked_los.root");
-    // sprintf(fname2,"./main0198_0001_unpacked_los.root");
-    // sprintf(fname3,"./main0199_0001_unpacked_los.root");
-    // sprintf(fname4,"./main0200_0001_unpacked_los.root");
-    // sprintf(fname5,"./main0201_0001_unpacked_los.root");
-    // sprintf(fname6,"./main0202_0001_unpacked_los.root");
-    // sprintf(fname7,"./main0203_0001_unpacked_los.root");
-    // sprintf(fname8,"./main0204_0001_unpacked_los.root");
-    // sprintf(fname9,"./main0205_0001_unpacked_los.root");
-    // sprintf(fname10,"./main0206_0001_unpacked_los.root");
-    // sprintf(fname11,"./main0207_0001_unpacked_los.root");
-    // sprintf(fname12,"./main0208_0001_unpacked_los.root");
-    // sprintf(fname13,"./main0209_0001_unpacked_los.root");
-    // sprintf(fname14,"./main0210_0001_unpacked_los.root");
-    // sprintf(fname15,"./main0211_0001_unpacked_los.root");
-    // sprintf(fname16,"./main0212_0001_unpacked_los.root");
-    // sprintf(fname17,"./main0213_0001_unpacked_los.root");
-    // sprintf(fname18,"./main0214_0001_unpacked_los.root");
-    // sprintf(fname19,"./main0215_0001_unpacked_los.root");
-    // sprintf(fname20,"./main0216_0001_unpacked_los.root");
-    // sprintf(fname21,"./main0217_0001_unpacked_los.root");
-    // sprintf(fname22,"./main0218_0001_unpacked_los.root");
-    // sprintf(fname23,"./main0219_0001_unpacked_los.root");
-    // sprintf(fname24,"./main0220_0001_unpacked_los.root");
-    // sprintf(fname25,"./main0221_0001_unpacked_los.root");
-    // sprintf(fname26,"./main0222_0001_unpacked_los.root");
-    // sprintf(fname27,"./main0223_0001_unpacked_los.root");
+    sprintf(fname2,"./main0198_0001_unpacked_los.root");
+    sprintf(fname3,"./main0199_0001_unpacked_los.root");
+    sprintf(fname4,"./main0200_0001_unpacked_los.root");
+    sprintf(fname5,"./main0201_0001_unpacked_los.root");
+    sprintf(fname6,"./main0202_0001_unpacked_los.root");
+    sprintf(fname7,"./main0203_0001_unpacked_los.root");
+    sprintf(fname8,"./main0204_0001_unpacked_los.root");
+    sprintf(fname9,"./main0205_0001_unpacked_los.root");
+    sprintf(fname10,"./main0206_0001_unpacked_los.root");
+    sprintf(fname11,"./main0207_0001_unpacked_los.root");
+    sprintf(fname12,"./main0208_0001_unpacked_los.root");
+    sprintf(fname13,"./main0209_0001_unpacked_los.root");
+    sprintf(fname14,"./main0210_0001_unpacked_los.root");
+    sprintf(fname15,"./main0211_0001_unpacked_los.root");
+    sprintf(fname16,"./main0212_0001_unpacked_los.root");
+    sprintf(fname17,"./main0213_0001_unpacked_los.root");
+    sprintf(fname18,"./main0214_0001_unpacked_los.root");
+    sprintf(fname19,"./main0215_0001_unpacked_los.root");
+    sprintf(fname20,"./main0216_0001_unpacked_los.root");
+    sprintf(fname21,"./main0217_0001_unpacked_los.root");
+    sprintf(fname22,"./main0218_0001_unpacked_los.root");
+    sprintf(fname23,"./main0219_0001_unpacked_los.root");
+    sprintf(fname24,"./main0220_0001_unpacked_los.root");
+    sprintf(fname25,"./main0221_0001_unpacked_los.root");
+    sprintf(fname26,"./main0222_0001_unpacked_los.root");
+    sprintf(fname27,"./main0223_0001_unpacked_los.root");
 
     // 14C beam
     // sprintf(fname1,"./main0253_0001_unpacked_los.root");
@@ -682,97 +702,72 @@ void MDF_s118_OPTIMIZED_RECALIBRATED(){
 
     chain->Reset();
     chain->Add(fname1); 
-    // chain->Add(fname2); 
-    // chain->Add(fname3); 
-    // chain->Add(fname4); 
-    // chain->Add(fname5); 
-    // chain->Add(fname6); 
-    // chain->Add(fname7); 
-    // chain->Add(fname8); 
-    // chain->Add(fname9); 
-    // chain->Add(fname10); 
-    // chain->Add(fname11); 
-    // chain->Add(fname12); 
-    // chain->Add(fname13); 
-    // chain->Add(fname14); 
-    // chain->Add(fname15); 
-    // chain->Add(fname16); 
-    // chain->Add(fname17); 
-    // chain->Add(fname18); 
-    // chain->Add(fname19); 
-    // chain->Add(fname20); 
-    // chain->Add(fname21); 
-    // chain->Add(fname22); 
-    // chain->Add(fname23); 
-    // chain->Add(fname24); 
-    // chain->Add(fname25); 
-    // chain->Add(fname26); 
-    // chain->Add(fname27); 
-
-    
+    chain->Add(fname2); 
+    chain->Add(fname3); 
+    chain->Add(fname4); 
+    chain->Add(fname5); 
+    chain->Add(fname6); 
+    chain->Add(fname7); 
+    chain->Add(fname8); 
+    chain->Add(fname9); 
+    chain->Add(fname10); 
+    chain->Add(fname11); 
+    chain->Add(fname12); 
+    chain->Add(fname13); 
+    chain->Add(fname14); 
+    chain->Add(fname15); 
+    chain->Add(fname16); 
+    chain->Add(fname17); 
+    chain->Add(fname18); 
+    chain->Add(fname19); 
+    chain->Add(fname20); 
+    chain->Add(fname21); 
+    chain->Add(fname22); 
+    chain->Add(fname23); 
+    chain->Add(fname24); 
+    chain->Add(fname25); 
+    chain->Add(fname26); 
+    chain->Add(fname27); 
 
     double MWPC_avrg, MWPC_avrg1, MWPC_avrg2, MWPC_avrg3, MWPC_avrg4, MWPC_avrg5, MWPC_avrg6, MWPC_avrg7, MWPC_avrg8, MWPC_avrg9, MWPC_avrg10, MWPC_avrg11, MWPC_avrg12, MWPC_avrg13, MWPC_avrg14, MWPC_avrg15, MWPC_avrg16, MWPC_avrg17, MWPC_avrg18, MWPC_avrg19, MWPC_avrg20, MWPC_avrg21, MWPC_avrg22, MWPC_avrg23, MWPC_avrg24, MWPC_avrg25, MWPC_avrg26, MWPC_avrg27;
     
     MWPC_avrg1 = averageMWPC1(fname1);
-    // MWPC_avrg2 = averageMWPC1(fname2);
-    // MWPC_avrg3 = averageMWPC1(fname3);
-    // MWPC_avrg4 = averageMWPC1(fname4);
-    // MWPC_avrg5 = averageMWPC1(fname5);
-    // MWPC_avrg6 = averageMWPC1(fname6);
-    // MWPC_avrg7 = averageMWPC1(fname7);
-    // MWPC_avrg8 = averageMWPC1(fname8);
-    // MWPC_avrg9 = averageMWPC1(fname9);
-    // MWPC_avrg10 = averageMWPC1(fname10);
-    // MWPC_avrg11 = averageMWPC1(fname11);
-    // MWPC_avrg12 = averageMWPC1(fname12);
-    // MWPC_avrg13 = averageMWPC1(fname13);
-    // MWPC_avrg14 = averageMWPC1(fname14);
-    // MWPC_avrg15 = averageMWPC1(fname15);
-    // MWPC_avrg16 = averageMWPC1(fname16);
-    // MWPC_avrg17 = averageMWPC1(fname17);
-    // MWPC_avrg18 = averageMWPC1(fname18);
-    // MWPC_avrg19 = averageMWPC1(fname19);
-    // MWPC_avrg20 = averageMWPC1(fname20);
-    // MWPC_avrg21 = averageMWPC1(fname21);
-    // MWPC_avrg22 = averageMWPC1(fname22);
-    // MWPC_avrg23 = averageMWPC1(fname23);
-    // MWPC_avrg24 = averageMWPC1(fname24);
-    // MWPC_avrg25 = averageMWPC1(fname25);
-    // MWPC_avrg26 = averageMWPC1(fname26);
-    // MWPC_avrg27 = averageMWPC1(fname27);
+    MWPC_avrg2 = averageMWPC1(fname2);
+    MWPC_avrg3 = averageMWPC1(fname3);
+    MWPC_avrg4 = averageMWPC1(fname4);
+    MWPC_avrg5 = averageMWPC1(fname5);
+    MWPC_avrg6 = averageMWPC1(fname6);
+    MWPC_avrg7 = averageMWPC1(fname7);
+    MWPC_avrg8 = averageMWPC1(fname8);
+    MWPC_avrg9 = averageMWPC1(fname9);
+    MWPC_avrg10 = averageMWPC1(fname10);
+    MWPC_avrg11 = averageMWPC1(fname11);
+    MWPC_avrg12 = averageMWPC1(fname12);
+    MWPC_avrg13 = averageMWPC1(fname13);
+    MWPC_avrg14 = averageMWPC1(fname14);
+    MWPC_avrg15 = averageMWPC1(fname15);
+    MWPC_avrg16 = averageMWPC1(fname16);
+    MWPC_avrg17 = averageMWPC1(fname17);
+    MWPC_avrg18 = averageMWPC1(fname18);
+    MWPC_avrg19 = averageMWPC1(fname19);
+    MWPC_avrg20 = averageMWPC1(fname20);
+    MWPC_avrg21 = averageMWPC1(fname21);
+    MWPC_avrg22 = averageMWPC1(fname22);
+    MWPC_avrg23 = averageMWPC1(fname23);
+    MWPC_avrg24 = averageMWPC1(fname24);
+    MWPC_avrg25 = averageMWPC1(fname25);
+    MWPC_avrg26 = averageMWPC1(fname26);
+    MWPC_avrg27 = averageMWPC1(fname27);
 
-
-    MWPC_avrg = MWPC_avrg1;
+    // MWPC_avrg = MWPC_avrg1;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13)/13;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13 + MWPC_avrg14 + MWPC_avrg15 +  MWPC_avrg16 + MWPC_avrg17 + MWPC_avrg18 + MWPC_avrg19 + MWPC_avrg20 + MWPC_avrg21 + MWPC_avrg22)/22;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11)/11;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13 + MWPC_avrg14 + MWPC_avrg15 +  MWPC_avrg16 + MWPC_avrg17 + MWPC_avrg18 + MWPC_avrg19)/19;
-    // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13 + MWPC_avrg14 + MWPC_avrg15 +  MWPC_avrg16 + MWPC_avrg17 + MWPC_avrg18 + MWPC_avrg19 + MWPC_avrg20 + MWPC_avrg21 + MWPC_avrg22 + MWPC_avrg23 + MWPC_avrg24 + MWPC_avrg25 + MWPC_avrg26 + MWPC_avrg27)/27;
+    MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5 + MWPC_avrg6 + MWPC_avrg7 + MWPC_avrg8 + MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13 + MWPC_avrg14 + MWPC_avrg15 +  MWPC_avrg16 + MWPC_avrg17 + MWPC_avrg18 + MWPC_avrg19 + MWPC_avrg20 + MWPC_avrg21 + MWPC_avrg22 + MWPC_avrg23 + MWPC_avrg24 + MWPC_avrg25 + MWPC_avrg26 + MWPC_avrg27)/27;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 + MWPC_avrg4 + MWPC_avrg5)/5;
     // MWPC_avrg = (MWPC_avrg9 + MWPC_avrg10 + MWPC_avrg11 + MWPC_avrg12 + MWPC_avrg13 + MWPC_avrg14 + MWPC_avrg15 +  MWPC_avrg16 + MWPC_avrg17 + MWPC_avrg18 + MWPC_avrg19 + MWPC_avrg20 + MWPC_avrg21 + MWPC_avrg22)/14;
     // MWPC_avrg = (MWPC_avrg1 + MWPC_avrg2 + MWPC_avrg3 )/3;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
-
-
 
     // Load the branches with data as TClonesArrays 
 	R3BEventHeader* header = new R3BEventHeader;    
@@ -965,10 +960,13 @@ void MDF_s118_OPTIMIZED_RECALIBRATED(){
 
         /////////////////////////////////////////////////////////////////////////////////////////
         // if ((TofdHitPerEvent == 4 || TofdHitPerEvent == 5) && LosHitPerEvent  == 1 && Mwpc1HitPerEvent == 1 && Fi32HitPerEvent == 1 && (Fi31HitPerEvent == 1 || Fi33HitPerEvent == 1) ){
-        // if (TofdHitPerEvent == 4 && LosHitPerEvent  == 1 && Mwpc1HitPerEvent == 1 && Fi32HitPerEvent == 1 && (Fi31HitPerEvent == 1 || Fi33HitPerEvent == 1) ){
+       
+       
+       
+        if (TofdHitPerEvent == 4 && LosHitPerEvent  == 1 && Mwpc1HitPerEvent == 1 && Fi32HitPerEvent == 1 && (Fi31HitPerEvent == 1 || Fi33HitPerEvent == 1) ){
 
         // Multiplicity in CALIFA constraint for physics runs
-        if (CalifaHitPerEvent==2 && TofdHitPerEvent == 4 && LosHitPerEvent  == 1 && Mwpc1HitPerEvent == 1 && Fi32HitPerEvent == 1 && (Fi31HitPerEvent == 1 || Fi33HitPerEvent == 1) ){
+        // if (CalifaHitPerEvent==2 && TofdHitPerEvent == 4 && LosHitPerEvent  == 1 && Mwpc1HitPerEvent == 1 && Fi32HitPerEvent == 1 && (Fi31HitPerEvent == 1 || Fi33HitPerEvent == 1) ){
 
             /////////////////////////////////////////////////////////////////////////////////////////
             // Incomming PID

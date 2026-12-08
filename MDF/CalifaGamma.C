@@ -145,11 +145,11 @@ void CalifaGamma(){
     // sprintf(fname1,"./merged_MDF_runs_new.root");               // All MDF carbons
 
     // 12C secondary
-    sprintf(fname1,"./main0274_0001_unpacked_los.root");
-    sprintf(fname2,"./main0275_0001_unpacked_los.root");
-    sprintf(fname3,"./main0276_0001_unpacked_los.root");
-    sprintf(fname4,"./main0277_0001_unpacked_los.root");
-    sprintf(fname5,"./main0278_0001_unpacked_los.root");
+    // sprintf(fname1,"./main0274_0001_unpacked_los.root");
+    // sprintf(fname2,"./main0275_0001_unpacked_los.root");
+    // sprintf(fname3,"./main0276_0001_unpacked_los.root");
+    // sprintf(fname4,"./main0277_0001_unpacked_los.root");
+    // sprintf(fname5,"./main0278_0001_unpacked_los.root");
     // sprintf(fname6,"./main0279_0001_unpacked_los.root");
     // sprintf(fname7,"./main0280_0001_unpacked_los.root");
     // sprintf(fname8,"./main0281_0001_unpacked_los.root");
@@ -159,8 +159,9 @@ void CalifaGamma(){
     // sprintf(fname12,"./main0285_0001_unpacked_los.root");
     // sprintf(fname13,"./main0286_0001_unpacked_los.root");
 
+
     // 12C primary beam
-    sprintf(fname1,"./main0173_0001_unpacked_los.root");
+    // sprintf(fname1,"./main0173_0001_unpacked_los.root");
     // sprintf(fname2,"./main0174_0001_unpacked_los.root");
     // sprintf(fname3,"./main0175_0001_unpacked_los.root");
     // sprintf(fname4,"./main0176_0001_unpacked_los.root");
@@ -257,6 +258,8 @@ void CalifaGamma(){
     // sprintf(fname21,"./main0251_0001_unpacked_los.root");
     // sprintf(fname22,"./main0252_0001_unpacked_los.root");
 
+    sprintf(fname1,"./main0284_0001_unpacked_025_final.root");
+
 
     chain->Reset();
     chain->Add(fname1); 
@@ -337,6 +340,7 @@ void CalifaGamma(){
         /////////////////////////////////////////////////////////////////////////////////////////
         clusterCalifa = new R3BCalifaClusterData*[CalifaHitPerEvent];
         caldataCalifa = new R3BCalifaCrystalCalData*[CalifaCalPerEvent];
+        
         hitFrs = new R3BFrsData*[FrsHitPerEvent];
         hitLos = new R3BLosHitData*[LosHitPerEvent];
 
@@ -346,10 +350,10 @@ void CalifaGamma(){
 
         // Required gammas to be measured
         int NhitsHIGH = 2;
-        int NhitsGAMMAS = 2;
+        int NhitsGAMMAS = 1;
 
         // ----------------------------------------------------------------------------------------------------
-        if (FrsHitPerEvent ==1 && LosHitPerEvent == 1) {       // Condition on two hits in Califa
+        if (FrsHitPerEvent ==1 && LosHitPerEvent == 1 && CalifaHitPerEvent==3) {       // Condition on two hits in Califa
 
             bool califaL = false;
             bool califaR = false;
@@ -399,7 +403,7 @@ void CalifaGamma(){
 
             /////////////////////////////////////////////////////////////////////////////////////////////////////////////
             // Conditional on the right hits of particles and gammas
-            if (NhitsHIGH_counter == NhitsHIGH){
+            if (NhitsHIGH_counter == NhitsHIGH && NhitsGAMMA_counter== NhitsGAMMAS){
 
                 // Loop over the high energy hits and see if they are kinematically correlated as particles
                 for(int p = 0; p < NhitsHIGH; p++){
@@ -414,7 +418,7 @@ void CalifaGamma(){
                     double phi   = clusterCalifaHIGH[p]->GetPhi();
 
                     // ----------------------------------------------------------------------------------------------------
-                    if ( (phi < 1.5 && phi > -1.5) ){
+                    if ( (phi < 1.5707 && phi > -1.5707) ){
 
                         califaL = true;
                         thetaTL = theta;
@@ -427,7 +431,7 @@ void CalifaGamma(){
                     }
 
                     // ----------------------------------------------------------------------------------------------------
-                    if ( (phi>1.5 || phi<-1.5) ){ 
+                    if ( (phi>1.5707 || phi<-1.5707) ){ 
                                                         
                         califaR = true;
                         thetaTR = theta;
@@ -476,9 +480,11 @@ void CalifaGamma(){
                                     double phi_gamma   = clusterCalifaGAMMA[r]->GetPhi();
                                     double EDopler_gamma = E_gamma*FRSgamma*(1-FRSBeta*std::cos(theta_gamma));
 
-                                    h_Califa_GAMMAS->Fill(EDopler_gamma);
-                                    h_Califa_energy_theta->Fill(theta_gamma, E_gamma);
-                                    h_Califa_energy_theta_doppler->Fill(theta_gamma, EDopler_gamma);
+                                    if (theta_gamma<0.8){
+                                        h_Califa_GAMMAS->Fill(EDopler_gamma);
+                                        h_Califa_energy_theta->Fill(theta_gamma, E_gamma);
+                                        h_Califa_energy_theta_doppler->Fill(theta_gamma, EDopler_gamma);
+                                    }
                                 }
 
                                 if ( (NfR+NsR)>0 ){
