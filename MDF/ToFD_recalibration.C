@@ -5,7 +5,7 @@
 
 /////////////////////////////////////////////////////////////////////////////////////////
 // Definitions of strings and histograms
-char fname1[200], fname2[200], fname3[200], fname4[200], fname5[200], fname6[200], fname7[200], fname8[200], fname9[200], fname10[200], fname11[200], fname12[200], fname13[200];
+char fname1[200];
 int tpat;
 double recalib_tofd_c0[4][44] = {{0.0}};
 double recalib_tofd_c1[4][44] = {{0.0}};
@@ -38,13 +38,13 @@ bool LoadCalibrationMatrix(const TString& fileName, double values[4][44]){
 }
 
 ///////////////////////////////////////////////////////////////
-void ToFD_MDF(){
-
-    int max_charge =8;
-    int nbins_Q = 2000;
+void ToFD_recalibration(){
 
     /////////////////////////////////////////////////////////////////////////////////////////
-    // Setting titles 
+    // Setting up histograms
+    int max_charge = 8;
+    int nbins_Q = 2000;
+
     bar_Eloss[0] = new TH2F("Eloss plane 1", "Eloss plane 1", 44, 0, 45, nbins_Q, 0, max_charge);
     bar_Eloss[1] = new TH2F("Eloss plane 2", "Eloss plane 2", 44, 0, 45, nbins_Q, 0, max_charge);
     bar_Eloss[2] = new TH2F("Eloss plane 3", "Eloss plane 3", 44, 0, 45, nbins_Q, 0, max_charge);
@@ -69,43 +69,19 @@ void ToFD_MDF(){
     }   
     /////////////////////////////////////////////////////////////////////////////////////////
 
-    // TOFD recalibration
+    // TOFD recalibration load of files                                         // <-------------------------
     LoadCalibrationMatrix("./recalib_tofd_c0.txt", recalib_tofd_c0);
     LoadCalibrationMatrix("./recalib_tofd_c1.txt", recalib_tofd_c1);
     LoadCalibrationMatrix("./recalib_tofd_c2.txt", recalib_tofd_c2);
 
     /////////////////////////////////////////////////////////////////////////////////////////
-    // Load the root file 
+    // Load the root files
 
-    TChain* chain = new TChain("evt"); 
+    TChain* chain = new TChain("evt");                                        // <-------------------------
     sprintf(fname1,"./main0274_0001_unpacked_los.root");
-    sprintf(fname2,"./main0275_0001_unpacked_los.root");
-    sprintf(fname3,"./main0276_0001_unpacked_los.root");
-    sprintf(fname4,"./main0277_0001_unpacked_los.root");
-    sprintf(fname5,"./main0278_0001_unpacked_los.root");
-    // sprintf(fname6,"./main0279_0001_unpacked_los.root");
-    // sprintf(fname7,"./main0280_0001_unpacked_los.root");
-    // sprintf(fname8,"./main0281_0001_unpacked_los.root");
-    // sprintf(fname9,"./main0282_0001_unpacked_los.root");
-    // sprintf(fname10,"./main0283_0001_unpacked_los.root");
-    // sprintf(fname11,"./main0284_0001_unpacked_los.root");
-    // sprintf(fname12,"./main0285_0001_unpacked_los.root");
-    // sprintf(fname13,"./main0286_0001_unpacked_los.root");
 
     chain->Reset();
     chain->Add(fname1); 
-    chain->Add(fname2); 
-    chain->Add(fname3); 
-    chain->Add(fname4); 
-    chain->Add(fname5); 
-    // chain->Add(fname6); 
-    // chain->Add(fname7); 
-    // chain->Add(fname8); 
-    // chain->Add(fname9); 
-    // chain->Add(fname10); 
-    // chain->Add(fname11); 
-    // chain->Add(fname12); 
-    // chain->Add(fname13); 
 
     // Load the branches with data as TClonesArrays 
 	R3BEventHeader* header = new R3BEventHeader;    
@@ -145,6 +121,8 @@ void ToFD_MDF(){
                 int TOFD_Id  = hitTofd[p]->GetDetId();     
                 int bar      = hitTofd[p]->GetBarId();   
                 double Eloss = hitTofd[p]->GetEloss();
+
+                // Recalculation of Eloss with the new parameters
                 double Eloss_new = recalib_tofd_c0[TOFD_Id-1][bar-1] + recalib_tofd_c1[TOFD_Id-1][bar-1]*Eloss + recalib_tofd_c2[TOFD_Id-1][bar-1]*Eloss*Eloss;
                 double ToF = hitTofd[p]->GetTof();
                 

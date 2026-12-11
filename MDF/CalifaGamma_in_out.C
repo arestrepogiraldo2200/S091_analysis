@@ -24,7 +24,7 @@ TString MDF_PoQ_file = "./MDF_params.txt";
 // TString MDF_PoQ_file = "./MDF_params_path.txt";
 // TString MDF_PoQ_file = "./MDF_PoQ_1456A_20240221.txt";
 
-const TString isotopeTag = "CALIFA_CUT_TEST_recalibrated_MATT";
+const TString isotopeTag = "CALIFA_MATT";
 const TString incommingC = "12Cs";
 const TString incommingCcurrent = "12Cs";
 
@@ -638,8 +638,8 @@ void CalifaGamma_in_out(){
     // sprintf(fname1,"./main0280_0001_unpacked_NEW_TOFD.root");
     // sprintf(fname1,"./merged_MDF_runs_new.root"); 
 
-    // sprintf(fname1,"./main0284_0001_unpacked_025_final.root");
-    sprintf(fname1,"./main0284_0001_unpacked_los.root");
+    sprintf(fname1,"./main0284_0001_unpacked_025_final.root");
+    // sprintf(fname1,"./main0284_0001_unpacked_los.root");
 
     // MDF runs
     // sprintf(fname1,"./main0326_0001_unpacked_MDF_v3.root");        // 10C
@@ -1292,6 +1292,7 @@ void CalifaGamma_in_out(){
             /////////////////////////////////////////////////////////////////////////////////////////////////////////////
             // Conditional on the right hits of particles and gammas
             if (NhitsHIGH_counter == NhitsHIGH && NhitsGAMMA_counter== NhitsGAMMAS){
+            // if (NhitsHIGH_counter == NhitsHIGH ){
 
                 // Loop over the high energy hits and see if they are kinematically correlated as particles
                 for(int p = 0; p < NhitsHIGH; p++){

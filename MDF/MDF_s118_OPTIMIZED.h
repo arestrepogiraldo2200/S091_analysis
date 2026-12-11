@@ -7,7 +7,7 @@ const Double_t Angle = (18.0 ) * TMath::Pi() / 180.;                            
 const Double_t TOFD_TIME_OFFSET = 11.74 +  73;                                         //0 offset + 17.4 m - before psps and after Fi12
 
 //Nominal detector positions (starting values)
-const Double_t Reference_Current = 1490.0;        //1456.0;   // 3583.81;     //3583.81;// 2641.0;//Current used to calculated MDFs (800 MeV/u Sn)
+const Double_t Reference_Current = 1490.0;                                            //Current used to calculated MDFs (800 MeV/u Sn)
 
 // Distances in cm 
 const Double_t Target_to_GLAD_flange  = 127.9;                                         // <-------------------
@@ -101,6 +101,115 @@ R3BMDFWrapper* MDF_FlightPath_glob;
 
 void SetMDFOffsets(){
 
+    // Optimum found so far
+    double par[14] = {0.62705,  4.91053, 
+                     -4.73033,  2.14528, -0.144427,  -0.10782,
+                     -4.93043, -1.1072,   0.195477,  -0.193539,
+                     -4.99979, -1.43749, -0.0373261, -0.0264633};
+
+    double par1 = par[0];      // mwpc x
+    double par2 = par[1];      // mwpc z
+
+    double par3 = par[2];      // fib32 x
+    double par4 = par[3];      // fib32 z
+    double par5 = par[4];      // fib32 y'
+    double par6 = par[5];      // fib32 z'
+
+    double par7 = par[6];      // fib33 x
+    double par8 = par[7];      // fib33 z
+    double par9 = par[8];      // fib33 y'
+    double par10 = par[9];     // fib33 z'
+
+    double par11 = par[10];    // fib31 x 
+    double par12 = par[11];    // fib31 z 
+    double par13 = par[12];    // fib31 y'
+    double par14 = par[13];    // fib31 z'
+
+    // Set the positions of central values of the planes of the detectors. Ideal case and orientations
+    mwpc1_position.SetXYZ(0,0,targ_to_mwpc1);
+    fi32_position.SetXYZ(fi_32_to_TP * TMath::Sin(AngleAl), 0, targ_to_TP + fi_32_to_TP * TMath::Cos(AngleAl));
+    fi33_position.SetXYZ(fi_33_to_TP * TMath::Sin(AngleAl), 0, targ_to_TP + fi_33_to_TP * TMath::Cos(AngleAl));
+    fi31_position.SetXYZ(fi_31_to_TP * TMath::Sin(AngleAl), 0, targ_to_TP + fi_31_to_TP * TMath::Cos(AngleAl));        // Z position of FIB31 is the Z position of FIB33. Projection of 31 in 33.
+
+    mwpc1_angles.SetXYZ(0, 0, 0);
+    fi32_angles.SetXYZ(0, AngleAl, 0);
+    fi33_angles.SetXYZ(0, AngleAl, 0);
+    fi31_angles.SetXYZ(0, AngleAl, 0);
+
+    mwpc1_pos_offset.SetXYZ(par1, 0,  par2);
+    fi32_pos_offset.SetXYZ( par3, 0,  par4);
+    fi33_pos_offset.SetXYZ( par7, 0,  par8);
+    fi31_pos_offset.SetXYZ(par11, 0,  par12);    // The z-position of FIB31 is projected into the plane of FIB33
+
+    mwpc1_ang_offset.SetXYZ(0, 0, 0);
+    fi32_ang_offset.SetXYZ(0,  par5,  par6 );
+    fi33_ang_offset.SetXYZ(0,  par9,  par10);
+    fi31_ang_offset.SetXYZ(0, par13,  par14);
+}
+
+
+void TransformPoint(TVector3& point, TVector3 rot, TVector3 trans)
+{
+    TRotation r;
+    // First Euler rotation around Y axis
+    r.RotateY(rot.Y());
+
+    // get local X axis after first rotation
+    TVector3 v3_localX(1, 0, 0);
+    v3_localX.SetTheta(r.ThetaX());
+    v3_localX.SetPhi(r.PhiX());
+
+    // Second Euler rotation around local X axis
+    r.Rotate(rot.X(), v3_localX);
+
+    // get local Z axis after second rotation
+    TVector3 v3_localZ(0, 0, 1);
+    v3_localZ.SetTheta(r.ThetaZ());
+    v3_localZ.SetPhi(r.PhiZ());
+
+    // final rotation around local Z axis
+    r.Rotate(rot.Z(), v3_localZ);
+
+    // Applying rotation
+    point.Transform(r);
+
+    // Applying translation
+    point += trans;
+
+    return;
+}
+
+double CalculatePoQ(const TVector3& mwpc1_lab,
+                    const TVector3& fi31_33_lab, const TVector3& fi32_lab,
+                    double current, double reference, R3BMDFWrapper* mdf){
+    
+    // VARIABLES BASED ON MY OWN TRAINING OF THE MDF
+    Double_t edata[8];
+    edata[0] = mwpc1_lab.X();
+    edata[1] = mwpc1_lab.Z();
+    edata[2] = fi32_lab.X();
+    edata[3] = fi32_lab.Z();
+    edata[4] = fi31_33_lab.X();
+    edata[5] = fi31_33_lab.Z();
+    edata[6] = (fi31_33_lab.X()-fi32_lab.X())/(fi31_33_lab.Z()-fi32_lab.Z());
+
+    // // VARIABLES BASED ON PREVIOUS TRAINING OF THE MDF 
+    // Double_t edata[7];
+    // edata[0] = mwpc1_lab.X();
+    // edata[1] = mwpc1_lab.Y();
+    // edata[2] = mwpc1_lab.Z();
+    // edata[3] = fi32_lab.X();
+    // edata[4] = fi32_lab.Z();
+    // edata[5] = (fi31_33_lab.X()-fi32_lab.X())/(fi31_33_lab.Z()-fi32_lab.Z());
+    // edata[6] = 0;
+
+    return mdf->MDF(edata) * (current / reference);
+}
+
+
+//#########################################################################################
+// OTHER MINIMUM CANDIDATES
+
     // Optimum parameters from self-consistent alignement
     // double par[14] = {-3.38931, 4.81549, 
     //                   -0.907715, -4.98417, -0.488445, -0.498736,
@@ -122,11 +231,6 @@ void SetMDFOffsets(){
     //                    1.30293, -4.99543, 0.363009, 0.241384, 
     //                   -1.19909, 2.91063, 0.27135, 0.0637986};
 
-    // // Constrained 
-    double par[14] = {0.62705,  4.91053, 
-                     -4.73033,  2.14528, -0.144427,  -0.10782,
-                     -4.93043, -1.1072,   0.195477,  -0.193539,
-                     -4.99979, -1.43749, -0.0373261, -0.0264633};
 
 
     // // Constrained 0s 
@@ -364,101 +468,8 @@ void SetMDFOffsets(){
 // Best delta: 0.000594228
 
 
-    double par1 = par[0];      // mwpc x
-    double par2 = par[1];      // mwpc z
-
-    double par3 = par[2];      // fib32 x
-    double par4 = par[3];      // fib32 z
-    double par5 = par[4];      // fib32 y'
-    double par6 = par[5];      // fib32 z'
-
-    double par7 = par[6];      // fib33 x
-    double par8 = par[7];      // fib33 z
-    double par9 = par[8];      // fib33 y'
-    double par10 = par[9];     // fib33 z'
-
-    double par11 = par[10];    // fib31 x 
-    double par12 = par[11];    // fib31 z 
-    double par13 = par[12];    // fib31 y'
-    double par14 = par[13];    // fib31 z'
-
-    // Set the positions of central values of the planes of the detectors. Ideal case and orientations
-    mwpc1_position.SetXYZ(0,0,targ_to_mwpc1);
-    fi32_position.SetXYZ(fi_32_to_TP * TMath::Sin(AngleAl), 0, targ_to_TP + fi_32_to_TP * TMath::Cos(AngleAl));
-    fi33_position.SetXYZ(fi_33_to_TP * TMath::Sin(AngleAl), 0, targ_to_TP + fi_33_to_TP * TMath::Cos(AngleAl));
-    fi31_position.SetXYZ(fi_31_to_TP * TMath::Sin(AngleAl), 0, targ_to_TP + fi_31_to_TP * TMath::Cos(AngleAl));        // Z position of FIB31 is the Z position of FIB33. Projection of 31 in 33.
-
-    mwpc1_angles.SetXYZ(0, 0, 0);
-    fi32_angles.SetXYZ(0, AngleAl, 0);
-    fi33_angles.SetXYZ(0, AngleAl, 0);
-    fi31_angles.SetXYZ(0, AngleAl, 0);
-
-    mwpc1_pos_offset.SetXYZ(par1, 0,  par2);
-    fi32_pos_offset.SetXYZ( par3, 0,  par4);
-    fi33_pos_offset.SetXYZ( par7, 0,  par8);
-    fi31_pos_offset.SetXYZ(par11, 0,  par12);    // The z-position of FIB31 is projected into the plane of FIB33
-
-    mwpc1_ang_offset.SetXYZ(0, 0, 0);
-    fi32_ang_offset.SetXYZ(0,  par5,  par6 );
-    fi33_ang_offset.SetXYZ(0,  par9,  par10);
-    fi31_ang_offset.SetXYZ(0, par13,  par14);
-}
 
 
-void TransformPoint(TVector3& point, TVector3 rot, TVector3 trans)
-{
-    TRotation r;
-    // First Euler rotation around Y axis
-    r.RotateY(rot.Y());
 
-    // get local X axis after first rotation
-    TVector3 v3_localX(1, 0, 0);
-    v3_localX.SetTheta(r.ThetaX());
-    v3_localX.SetPhi(r.PhiX());
 
-    // Second Euler rotation around local X axis
-    r.Rotate(rot.X(), v3_localX);
 
-    // get local Z axis after second rotation
-    TVector3 v3_localZ(0, 0, 1);
-    v3_localZ.SetTheta(r.ThetaZ());
-    v3_localZ.SetPhi(r.PhiZ());
-
-    // final rotation around local Z axis
-    r.Rotate(rot.Z(), v3_localZ);
-
-    // Applying rotation
-    point.Transform(r);
-
-    // Applying translation
-    point += trans;
-
-    return;
-}
-
-double CalculatePoQ(const TVector3& mwpc1_lab,
-                    const TVector3& fi31_33_lab, const TVector3& fi32_lab,
-                    double current, double reference, R3BMDFWrapper* mdf){
-    
-    // VARIABLES BASED ON MY OWN TRAINING OF THE MDF
-    Double_t edata[8];
-    edata[0] = mwpc1_lab.X();
-    edata[1] = mwpc1_lab.Z();
-    edata[2] = fi32_lab.X();
-    edata[3] = fi32_lab.Z();
-    edata[4] = fi31_33_lab.X();
-    edata[5] = fi31_33_lab.Z();
-    edata[6] = (fi31_33_lab.X()-fi32_lab.X())/(fi31_33_lab.Z()-fi32_lab.Z());
-
-    // // VARIABLES BASED ON PREVIOUS TRAINING OF THE MDF 
-    // Double_t edata[7];
-    // edata[0] = mwpc1_lab.X();
-    // edata[1] = mwpc1_lab.Y();
-    // edata[2] = mwpc1_lab.Z();
-    // edata[3] = fi32_lab.X();
-    // edata[4] = fi32_lab.Z();
-    // edata[5] = (fi31_33_lab.X()-fi32_lab.X())/(fi31_33_lab.Z()-fi32_lab.Z());
-    // edata[6] = 0;
-
-    return mdf->MDF(edata) * (current / reference);
-}

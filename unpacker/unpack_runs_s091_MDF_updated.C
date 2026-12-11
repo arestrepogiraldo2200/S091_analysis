@@ -37,7 +37,7 @@ typedef struct EXT_STR_h101_t {
   EXT_STR_h101_WRCALIFA_t wrcalifa;
 } EXT_STR_h101;
 
-void unpack_runs_s091_MDF_updated(const TString fRun = "12C_2", const Int_t fRunId = 999, const Int_t runnum = 280 ,const Int_t nev = -1, Int_t nb = 1) {
+void unpack_runs_s091_MDF_updated(const TString fRun = "12C_2", const Int_t fRunId = 999, const Int_t runnum = 281 ,const Int_t nev = -1, Int_t nb = 1) {
   TStopwatch timer;
   timer.Start();
 
@@ -175,9 +175,49 @@ void unpack_runs_s091_MDF_updated(const TString fRun = "12C_2", const Int_t fRun
             outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
 //  	    outputFilename = TString::Format("/lustre/land/mwhiteh/unpacked_files/16C/main%04d_%04d_unpacked_tpats.root",runnum,nb);
     }
+
+
+    if (fRun == "10CMDF"){
+            cout << "************ 10C MDF Runs Selected *************" << endl;
+            calibparfile = "parameters/CalibPar_10CMDF.par";
+            GLAD_CURRENT = 1490.0;
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
+    }
+
+    if (fRun == "11CMDF"){
+            cout << "************ 11C MDF Runs Selected *************" << endl;
+            calibparfile = "parameters/CalibPar_11CMDF.par";
+            GLAD_CURRENT = 1490.0;
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
+    }
+
+    if (fRun == "12CMDF"){
+            cout << "************ 12C MDF Runs Selected *************" << endl;
+            calibparfile = "parameters/CalibPar_12CMDF.par";
+            GLAD_CURRENT = 1490.0;
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
+    }
+
+    if (fRun == "13CMDF"){
+            cout << "************ 13C MDF Runs Selected *************" << endl;
+            calibparfile = "parameters/CalibPar_13CMDF.par";
+            GLAD_CURRENT = 1490.0;
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
+    }
+
+    if (fRun == "14CMDF"){
+            cout << "************ 14C MDF Runs Selected *************" << endl;
+            calibparfile = "parameters/CalibPar_14CMDF.par";
+            GLAD_CURRENT = 1490.0;
+            outputFilename = TString::Format("/u/arestrep/main%04d_%04d_unpacked_los.root",runnum,nb);
+    }
+
+
     if (fRun == "s118"){
 	    cout << "************ s118 Runs Selected *************" << endl;
 	    calibparfile = "parameters/CalibPar_s118.par";
+            //calibparfile = "parameters/CalibPar_s091.par";
+
 //  	    outputFilename = TString::Format("/lustre/land/mwhiteh/unpacked_files/s118/main%04d_%04d_unpacked_03.root",runnum,nb);
 //            outputFilename = TString::Format("/u/land/gmw537/main%04d_%04d_unpacked_MDF.root",runnum,nb);
 	    // GLAD_CURRENT = 980.0;
@@ -1009,7 +1049,7 @@ EXT_STR_h101 ucesb_struct;
     Cal2Clus->SetCrystalThreshold(100.);//100keV
     Cal2Clus->SetProtonClusterThreshold(12000.);//12MeV
     Cal2Clus->SetGammaClusterThreshold(500.);//2MeV
-    Cal2Clus->SetRoundWindow(0.15);//0.3
+    Cal2Clus->SetRoundWindow(0.15);//0.3 solid angle
     //Cal2Clus->SelectGeometryVersion(2024);
     
     Cal2Clus->SetRandomization(kTRUE);
@@ -1231,4 +1271,5 @@ EXT_STR_h101 ucesb_struct;
    
   gApplication->Terminate();
 }
+
 
